@@ -46,6 +46,8 @@ function CalendarPage() {
   const [events, setEvents] = useState<any[]>([]);
   const [weekends, setWeekends] = useState(true);
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<string>('')
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+
 
   // reference: https://www.geeksforgeeks.org/typescript/how-to-get-value-of-input-in-typescript/ 
   // HANDLE APPOINTMENT DATA CHANGES
@@ -128,7 +130,7 @@ function CalendarPage() {
           role: data.role
         });
         } else {
-          setIsAuthenticated: false; // TODO should be ()?
+          setIsAuthenticated(false); // TODO should be ()?
           //csrf();
         }
       })
@@ -137,7 +139,7 @@ function CalendarPage() {
       });
     }, []);
 
-    
+ 
   // FETCH THE APPOINTMENTS
   // get the appointments, credit: https://testdriven.io/blog/flask-spa-auth/
   useEffect( () => {
@@ -159,7 +161,7 @@ function CalendarPage() {
     .catch((err) => {
       console.log(err);
     });
-  }, [currentUser]); // run again when there is a current user
+  }, [currentUser, isModalVisible]); // run again when there is a current user or when user opens or closes reservation form
 
 
   return (
@@ -179,7 +181,7 @@ function CalendarPage() {
     <div className="relative"> 
       {isModalVisible && (
         <ModalBox 
-          onClose={handleCloseModal} 
+          onClose={handleCloseModal}
           userID={currentUser.user_id ?? ''}
           selectedAppointmentId={selectedAppointmentId}
           />

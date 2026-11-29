@@ -198,6 +198,11 @@ def get_appointment(id):
     appointment['id'] = appointment.key.id
     return appointment, 200
 
+def decrease_available_appointments(appointment_id):
+    appointment_key = client.key(APPOINTMENTS, appointment_id)
+    appointment = client.get(appointment_key)
+    appointment['slots_available'] -= 1
+    return
 
 # GET ALL APPOINTMENTS FOR A USER ID (works for either user or clinic currently cuz same id database)
 @app.route('/' + APPOINTMENTS + '/<string:id>', methods=['GET'])
@@ -352,9 +357,10 @@ def create_reservation():
     })
     client.put(new_reservation)
     new_reservation['id'] = new_reservation.key.id
-
-    # decrement the available appointment count TODO 
+    # decrement the available appointment count TODO
+    decrease_available_appointments(int(content['appointment_id'])) 
     return (new_reservation, 201)
+
 
 # GET A RESERVATION
 @app.route('/' + RESERVATIONS + '/<int:id>', methods=['GET'])

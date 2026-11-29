@@ -9,23 +9,6 @@ const API_BASE_URL = (import.meta as ImportMeta & { readonly env: { readonly VIT
 
 function DayPage() {
 
-  /*
-  const [formData, setFormData] = useState<UserData>({
-    first_name: '',
-    last_name: '',
-    email: '',
-    address: '',
-    phone: ''
-  });
-  // get the user ID from the URL- don't need this cuz using credentials + sessions?
-  const {userID} = useParams<{userID: string}>();
-  const [first_name, setFirstName] = useState<string>('');
-  const [last_name, setLastName] = useState<string>('');
-  const [email, setEmail] = useState<string>('');
-  const [address, setAddress] = useState<string>('');
-  const [phone, setPhone] = useState<string>('');
-  */
-
   // set the states
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);

@@ -68,9 +68,10 @@ interface ModalProps {
     e.preventDefault(); // prevent page reloading
     setError(null);
     setSuccess(false);
-    
     console.log("CURRENTUSER INSIDE MODAL BOX: ", userID);
     console.log("EVENTID INSIDE MODAL BOX: ", selectedAppointmentId);
+    // re-populate the calendar with new decremented appointment slots?
+
 
     const payload: ReservationData = {
         user_id: userID, // the clinic id is just the user_id, cuz only clinics are allowed to allocate appointments 
@@ -89,9 +90,9 @@ interface ModalProps {
 
         try {
             // send the to the backend
-            const newReservationData = await addReservation(payload);
+            await addReservation(payload);
             onClose() // close the window after data sends
-            // TODO: append the new data?? to what? i forget - future me
+            // TODO: update calendar?
         } catch (error) {
             setError("Failed to create new reservation.");
         }
