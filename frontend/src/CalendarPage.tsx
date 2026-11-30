@@ -235,18 +235,18 @@ function CalendarPage() {
       dateClick={handleDateClick} // TODO can do something with this instead of my way?
       initialView="dayGridMonth"
       headerToolbar={{
-        start: 'add today prev,next title',
+        start: 'prev,next title', // used to be: 'add today prev,next title',
         end: 'dayGridMonth,dayGridWeek,listWeek',
       }}
       weekends={weekends}
-      buttons={{
-        add: {
-          text: 'Add Event',
-          click() {
-            alert('handle add event...')
-          },
-        }
-      }}
+    //  buttons={{ TODO CAN DO SOMETHING WITH THIS LATER? turn my current submit button into this
+      //  add: {
+      //    text: 'Add Event',
+     //     click() {
+        //    alert('handle add event...')
+      //    },
+      //  }
+      //}}
       eventClick={
         handleClickModal // was handleEventClick
       } 
@@ -303,18 +303,18 @@ function CalendarPage() {
       dateClick={handleDateClick} // TODO can do something with this instead of my way?
       initialView="dayGridMonth"
       headerToolbar={{
-        start: 'add today prev,next title',
+        start: 'prev,next title', // used to be: 'add today prev,next title',
         end: 'dayGridMonth,dayGridWeek,listWeek',
       }}
       weekends={weekends}
-      buttons={{
-        add: {
-          text: 'Add Event',
-          click() {
-            alert('handle add event...')
-          },
-        }
-      }}
+    //  buttons={{ TODO CAN DO SOMETHING WITH THIS LATER? turn my current submit button into this
+      //  add: {
+      //    text: 'Add Event',
+     //     click() {
+        //    alert('handle add event...')
+      //    },
+      //  }
+      //}}
       //eventClick={handleShowModal} // was handleEventClick
       //weekends={false}
     />
