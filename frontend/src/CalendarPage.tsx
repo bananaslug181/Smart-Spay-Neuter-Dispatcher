@@ -156,7 +156,7 @@ function CalendarPage() {
       headers: {
         "Content-Type": "application/json",
       },
-      credentials: "include", // delete?
+      credentials: "include",
     })
     .then((res) => res.json())
     .then((data) => {

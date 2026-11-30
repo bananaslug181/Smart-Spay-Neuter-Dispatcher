@@ -201,14 +201,16 @@ def get_appointment(id):
 def decrease_available_appointments(appointment_id):
     appointment_key = client.key(APPOINTMENTS, appointment_id)
     appointment = client.get(appointment_key)
-    # call the edit appointment route with the new slot count
+    if appointment is None:
+        return APPOINTMENT_NOT_FOUND, 404
     appointment.update({
-    'clinic_id': int(appointment['clinic_id']),
+    'clinic_id': appointment['clinic_id'],
     'date': appointment['date'],
     'time': appointment['time'],
     'total_slots': appointment['total_slots'],
     'slots_available': appointment['slots_available'] - 1
     })
+    client.put(appointment)
     return
 
 # GET ALL APPOINTMENTS FOR A CLINIC ID
