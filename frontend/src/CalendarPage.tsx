@@ -47,7 +47,7 @@ function CalendarPage() {
   const [weekends, setWeekends] = useState(true);
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<string>('')
   const [isAuthenticated, setIsAuthenticated] = useState(true);
-
+  const [selectedClinicId, setSelectedClinicId] = useState<string>('')
 
   // reference: https://www.geeksforgeeks.org/typescript/how-to-get-value-of-input-in-typescript/ 
   // HANDLE APPOINTMENT DATA CHANGES
@@ -63,7 +63,12 @@ function CalendarPage() {
       (e: React.ChangeEvent<HTMLInputElement>) => {
           setTotalSlots(Number(e.target.value));
       };
-  
+  const handleClinicChange = 
+      (e: React.ChangeEvent<HTMLInputElement>) => {
+          setSelectedClinicId(e.target.value);
+      };
+      
+
   // ADD APPOINTMENT
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault(); // prevent page reloading
@@ -81,7 +86,7 @@ function CalendarPage() {
       try {
         // send the to the backend
         const newAppointmentData = await addAppointment(payload);
-        // TODO: append the new data?? to what? i forget - future me
+        // TODO: do something
       } catch (error) {
         setError("Failed to create new appointment.");
       }
@@ -140,13 +145,13 @@ function CalendarPage() {
     }, []);
 
  
-  // FETCH THE APPOINTMENTS
-  // get the appointments, credit: https://testdriven.io/blog/flask-spa-auth/
-  useEffect( () => {
-    // dont fetch until there is a user id to fetch with
-    if (!currentUser?.user_id) return;
-
-    fetch(`${API_BASE_URL}/appointments/${currentUser?.user_id}`, {// could put this in dispatcherapi.ts
+  const fetchAppointments = (clinicId: string) => {
+    if (!clinicId) return
+    // dont fetch until there is a user id to fetch with NEVERMIND, appointments not attached to users
+    //if (!currentUser?.user_id) return;
+    // must have a clinic selected
+    if (!selectedClinicId) return;
+    fetch(`${API_BASE_URL}/appointments/${selectedClinicId}`, {// could put this in dispatcherapi.ts
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -161,7 +166,21 @@ function CalendarPage() {
     .catch((err) => {
       console.log(err);
     });
-  }, [currentUser, isModalVisible]); // run again when there is a current user or when user opens or closes reservation form
+  }
+    
+  // FETCH THE APPOINTMENTS
+  // get the appointments, credit: https://testdriven.io/blog/flask-spa-auth/
+  useEffect( () => {
+    fetchAppointments(selectedClinicId)
+  }, 
+  [currentUser, isModalVisible]); // run again when there is a current user or when user opens or closes reservation form
+
+  
+  function handleSubmit(e: React.FormEvent) {
+    // Prevent the browser from reloading the page
+    e.preventDefault();
+    fetchAppointments(selectedClinicId);
+  }
 
 
   return (
@@ -188,6 +207,20 @@ function CalendarPage() {
         )}
     </div>
     
+    <form onSubmit={handleSubmit}>
+      <div>
+        <p>Enter the clinic ID to view appointments: {selectedClinicId}</p>
+        <input 
+          type="text" 
+          value={selectedClinicId} 
+          onChange={handleClinicChange} 
+          placeholder="Enter the date" 
+        />
+      </div>
+      <button type="submit">
+        Submit</button>
+    </form>
+
     <FullCalendar
       // credit: https://fullcalendar.io/docs/react
       colorScheme='dark'
@@ -220,7 +253,6 @@ function CalendarPage() {
       //weekends={false}
     />
     </>
-      
     ) : (
     //<button onClick={() => setWeekends(!weekends)}>
       //toggle weekends

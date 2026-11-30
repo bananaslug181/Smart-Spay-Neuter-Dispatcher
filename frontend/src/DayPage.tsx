@@ -7,6 +7,8 @@ import { UserData } from './types/dispatcher'
 import './index.css'
 const API_BASE_URL = (import.meta as ImportMeta & { readonly env: { readonly VITE_API_URL?: string } }).env.VITE_API_URL || 'http://localhost:8001';
 
+// CHANGED TO /RESERVATIONS FOR THE ROUTE NAME AND MENU!!!!!!!!!!!!!! NO LONGER DAY VIEW
+
 function DayPage() {
 
   // set the states
@@ -53,33 +55,7 @@ function DayPage() {
       console.log(err);
     });
   }, []);
-
-
-  // reference: https://www.geeksforgeeks.org/typescript/how-to-get-value-of-input-in-typescript/ 
-  // SET STUFF
-  /*
-  const handleFirstNameChange = 
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-          setFirstName(e.target.value);
-      };
-  const handleLastNameChange = 
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-          setLastName(e.target.value);
-      };
-  const handleAddressChange = 
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-          setAddress(e.target.value);
-      };
-  const handlePhoneChange = 
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-          setPhone(e.target.value);
-      };
-  const handleEmailChange = 
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-          setEmail(e.target.value);
-      };
-    */
-
+  
 
   // credit: https://testdriven.io/blog/flask-spa-auth/
   useEffect(() => {
@@ -106,28 +82,6 @@ function DayPage() {
     });
   }, []);
 
-  // ADD USER
-  //const handleUpload = async (e: React.FormEvent) => {
-  //  e.preventDefault(); // prevent page reloading
-  //  setError(null);
-  //  setSuccess(false);
-  //  setIsEditing(true); 
-
-  //  const payload: UserData = {first_name, last_name, phone, email, address}
-
-  //  try {
-      // send the to the backend
-  //    const newUserData = await addUser(payload);
-  //    setCurrentUser(newUserData);
-  //    setSuccess(true);
-      // return user to the GET User page
-      //fetchUser();
-  //  } catch (error) {
-  //    setError("Failed to upload user data.");
-  //  }
-  //};
-
-  
   return (
     // reference: https://www.w3schools.com/css/css_navbar.asp 
     <>
@@ -140,7 +94,7 @@ function DayPage() {
     </nav>
     
     <form> {/*onSubmit={handleUpload}>*/}
-      <h1>View Your Profile</h1>
+      <h1>Select a clinic</h1>
       <div>{/*
           <input 
             type="text" 

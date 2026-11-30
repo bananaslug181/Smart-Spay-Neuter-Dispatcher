@@ -201,10 +201,17 @@ def get_appointment(id):
 def decrease_available_appointments(appointment_id):
     appointment_key = client.key(APPOINTMENTS, appointment_id)
     appointment = client.get(appointment_key)
-    appointment['slots_available'] -= 1
+    # call the edit appointment route with the new slot count
+    appointment.update({
+    'clinic_id': int(appointment['clinic_id']),
+    'date': appointment['date'],
+    'time': appointment['time'],
+    'total_slots': appointment['total_slots'],
+    'slots_available': appointment['slots_available'] - 1
+    })
     return
 
-# GET ALL APPOINTMENTS FOR A USER ID (works for either user or clinic currently cuz same id database)
+# GET ALL APPOINTMENTS FOR A CLINIC ID
 @app.route('/' + APPOINTMENTS + '/<string:id>', methods=['GET'])
 def get_all_appointments(id):
     query = client.query(kind=APPOINTMENTS)
