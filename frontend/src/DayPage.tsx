@@ -1,39 +1,157 @@
-import { editUser } from './services/dispatcherAPI'
-import { addUser } from './services/dispatcherAPI'
-import {getUser} from './services/dispatcherAPI'
+//import { editAppointment } from './services/dispatcherAPI'
+import { addAppointment, addReservation } from './services/dispatcherAPI'
+import {getAppointment} from './services/dispatcherAPI'
 import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { UserData } from './types/dispatcher'
+import { AppointmentData, ReservationData } from './types/dispatcher'
+import { UserSession, UserData } from './types/dispatcher'
+import FullCalendar from "@fullcalendar/react";
+import ModalBox from "./components/ModalBox";
+import {
+  EventApi,
+  DateSelectInfo,
+  EventClickInfo,
+  EventDisplayInfo,
+  formatDate,
+} from '@fullcalendar/react'
+
+// @ts-expect-error
 import './index.css'
+//import themePlugin from "@fullcalendar/themes/monarch"; // YOUR THEME
+
+import themePlugin from "@fullcalendar/react/themes/monarch"; // YOUR THEME
+import dayGridPlugin from "@fullcalendar/react/daygrid";
+import listPlugin from '@fullcalendar/react/list'
+
+// stylesheets
+import '@fullcalendar/react/skeleton.css'; // ALWAYS NEED SKELETON
+import '@fullcalendar/react/themes/monarch/theme.css'; // YOUR THEME
+import '@fullcalendar/react/themes/monarch/palettes/purple.css'; // YOUR THEME'S PALETTE
+//import { Calendar } from '@fullcalendar/react'
+
 const API_BASE_URL = (import.meta as ImportMeta & { readonly env: { readonly VITE_API_URL?: string } }).env.VITE_API_URL || 'http://localhost:8001';
 
-// CHANGED TO /RESERVATIONS FOR THE ROUTE NAME AND MENU!!!!!!!!!!!!!! NO LONGER DAY VIEW
-
 function DayPage() {
-
-  // set the states
+  // get the user ID from the URL
+  //const {userID} = useParams<{userID: string}>();
+  const [time, setTime] = useState<string>('');
+  const [total_slots, setTotalSlots] = useState<number>(0);
+  const [slots_available, setSlotsAvailable] = useState<number>(0);
+  const [date, setDate] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
-  const [first_name, setFirstName] = useState<UserData | null>(null);
-  const [last_name, setLastName] = useState<UserSession | null>(null);
-  const [email, setEmail] = useState<UserSession | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [currentUser, setCurrentUser] = useState<UserSession | null>(null);
+  const [events, setEvents] = useState<any[]>([]);
+  const [weekends, setWeekends] = useState(true);
+  const [selectedAppointmentId, setSelectedAppointmentId] = useState<string>('')
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [selectedClinicId, setSelectedClinicId] = useState<string>('')
 
-    
-  interface UserSession {
-    login: boolean;
-    first_name?: string;
-    last_name?: string;
-    email?: string;
-  }
+  // reference: https://www.geeksforgeeks.org/typescript/how-to-get-value-of-input-in-typescript/ 
+  // HANDLE APPOINTMENT DATA CHANGES
+  const handleDateChange = 
+      (e: React.ChangeEvent<HTMLInputElement>) => {
+          setDate(e.target.value);
+      };
+    const handleTimeChange = 
+      (e: React.ChangeEvent<HTMLInputElement>) => {
+          setTime(e.target.value);
+      };
+  const handleTotalSlotsChange = 
+      (e: React.ChangeEvent<HTMLInputElement>) => {
+          setTotalSlots(Number(e.target.value));
+      };
+  const handleClinicChange = 
+      (e: React.ChangeEvent<HTMLInputElement>) => {
+          setSelectedClinicId(e.target.value);
+      };
+      
+
+  // ADD APPOINTMENT
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault(); // prevent page reloading
+    setError(null);
+    setSuccess(false);
+    setIsEditing(true); 
+
+    const payload: AppointmentData = {
+      clinic_id: currentUser?.user_id ?? '', // the clinic id is just the user_id, cuz only clinics are allowed to allocate appointments 
+      date: date,
+      time: time,
+      total_slots: total_slots,
+      slots_available: slots_available
+      }
+      try {
+        // send the to the backend
+        const newAppointmentData = await addAppointment(payload);
+        // TODO: do something
+      } catch (error) {
+        setError("Failed to create new appointment.");
+      }
+  };
+
+  
+  const handleDateClick = (info: { dateStr: string }) => {
+      alert(info.dateStr);
+  };
+
+  const renderEventContent = (eventInfo: any) => (
+    <>
+      <b>{eventInfo.timeText}</b>
+      <i>{eventInfo.event.title}</i>
+    </>
+  );
   
 
-  // get the user, credit: https://testdriven.io/blog/flask-spa-auth/
-  useEffect( () => {
-    fetch(`${API_BASE_URL}/api/data`, {
+  // RESERVATION MODAL SCHEDULE POPUP
+  // credit: https://dev.to/theedgebreaker/creating-a-simple-modal-component-in-react-with-typescript-for-beginners-42ac 
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  
+  const handleCloseModal = () => {
+    setIsModalVisible(false);
+  };
+
+    // credit: https://github.com/fullcalendar/fullcalendar-examples/blob/main/react19/src/DemoApp.tsx 
+  function handleClickModal(clickInfo: EventClickInfo) {
+    setIsModalVisible(true);
+    setSelectedAppointmentId(clickInfo.event.id) // set selected appointment id
+  }
+
+  /// GET THE CURRENT USER
+    // credit: https://testdriven.io/blog/flask-spa-auth/
+    useEffect(() => {
+      fetch(`${API_BASE_URL}/api/data`, { // could put this in dispatcherapi.ts
+        credentials: "include",
+      })
+      .then((res) => res.json())
+      .then((data: UserData) => {
+        console.log(data);
+        if (data.user_id) {
+        setCurrentUser({
+          login: true,
+          user_id: data.user_id,
+          role: data.role
+        });
+        } else {
+          setIsAuthenticated(false); // TODO should be ()?
+          //csrf();
+        }
+      })
+      .catch((err) => {
+        console.log("FAILED TO FETCH SESSION", err);
+      });
+    }, []);
+
+ 
+  const fetchAppointments = (clinicId: string) => {
+    if (!clinicId) return
+    // dont fetch until there is a user id to fetch with NEVERMIND, appointments not attached to users
+    //if (!currentUser?.user_id) return;
+    // must have a clinic selected
+    if (!selectedClinicId) return;
+    fetch(`${API_BASE_URL}/appointments/${selectedClinicId}`, {// could put this in dispatcherapi.ts
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -42,49 +160,33 @@ function DayPage() {
     })
     .then((res) => res.json())
     .then((data) => {
-      console.log(data);
-      alert(`Welcome, ${data.first_name}!`);
-      setCurrentUser({
-        login: true,
-        first_name: data.first_name,
-        last_name: data.last_name,
-        email: data.email
-      });
+      console.log("Event data: ", data);      
+      setEvents(data); // set the event array to the appointment data
     })
     .catch((err) => {
       console.log(err);
     });
-  }, []);
-  
+  }
+    
+  // FETCH THE APPOINTMENTS
+  // get the appointments, credit: https://testdriven.io/blog/flask-spa-auth/
+  useEffect( () => {
+    fetchAppointments(selectedClinicId)
+  }, 
+  [currentUser, isModalVisible]); // run again when there is a current user or when user opens or closes reservation form
 
-  // credit: https://testdriven.io/blog/flask-spa-auth/
-  useEffect(() => {
-    fetch(`${API_BASE_URL}/api/getsession`, { // could put this in dispatcherapi.ts
-      credentials: "include",
-    })
-    .then((res) => res.json())
-    .then((data: UserSession) => {
-      console.log(data);
-      if (data.login == true) {
-      setCurrentUser({
-        login: true,
-        first_name: data.first_name,
-        last_name: data.last_name,
-        email: data.email
-      });
-      } else {
-        setIsAuthenticated: false;
-        //csrf();
-      }
-    })
-    .catch((err) => {
-      console.log("FAILED TO FETCH SESSION", err);
-    });
-  }, []);
+  
+  function handleSubmit(e: React.FormEvent) {
+    // Prevent the browser from reloading the page
+    e.preventDefault();
+    fetchAppointments(selectedClinicId);
+  }
+
 
   return (
-    // reference: https://www.w3schools.com/css/css_navbar.asp 
-    <>
+    // references: https://www.w3schools.com/css/css_navbar.asp
+    // https://dev.to/theedgebreaker/creating-a-simple-modal-component-in-react-with-typescript-for-beginners-42ac
+  <>
     <nav className="navbar">
       <ul className="nav-links">
         <li><Link to="/day">Day View</Link></li>
@@ -92,68 +194,134 @@ function DayPage() {
         <li><Link to="/profile">Profile</Link></li>
       </ul>
     </nav>
-    
-    <form> {/*onSubmit={handleUpload}>*/}
-      <h1>Select a clinic</h1>
-      <div>{/*
-          <input 
-            type="text" 
-            value={first_name} 
-            onChange={handleFirstNameChange} 
-            placeholder="Enter your first name"
-          /> 
-          */}
-          <p>First Name: {currentUser?.first_name}</p>
-      </div>
-      <div>
-        {/*
-        <input 
-          type="text" 
-          value={last_name} 
-          onChange={handleLastNameChange} 
-          placeholder="Enter your last name" 
-        />
-        */}
-        <p>Last Name: {currentUser?.last_name}</p>
-      </div>
-      <div>{/*
-          <input 
-            type="text" 
-            value={email} 
-            onChange={handleEmailChange} 
-            placeholder="Enter your email" 
+  
+    {currentUser?.role == 'client' ?(
+    <>
+    <div className="relative"> 
+      {isModalVisible && (
+        <ModalBox 
+          onClose={handleCloseModal}
+          userID={currentUser.user_id ?? ''}
+          selectedAppointmentId={selectedAppointmentId}
           />
-          */}
-          <p>Email: {currentUser?.email}</p>
-      </div>
-      {/*
-      <div>
-        
-          <input 
-            type="text" 
-            value={address} 
-            onChange={handleAddressChange} 
-            placeholder="Enter your address" 
-          />
-          
-          <p>Address: {address}</p>
-      </div>
-      
-    <div>
-        <input 
-          type="text" 
-          value={phone} 
-          onChange={handlePhoneChange} 
-          placeholder="Enter your phone" 
-        />
-        <p>Phone: {phone}</p>
+        )}
     </div>
-    <button type="submit">
-        Submit
-    </button>
-    */}
-    </form>
+    
+    {/** 
+    <form onSubmit={handleSubmit}>
+      <div>
+        <p>Enter the clinic ID to view appointments: {selectedClinicId}</p>
+        <input 
+          type="text" 
+          value={selectedClinicId} 
+          onChange={handleClinicChange} 
+          placeholder="Enter the date" 
+        />
+      </div>
+      <button type="submit">
+        Submit</button>
+    </form> */}
+
+    <FullCalendar
+      // credit: https://fullcalendar.io/docs/react
+      colorScheme='dark'
+      plugins={[
+        themePlugin,
+        dayGridPlugin,
+        listPlugin,
+      ]}
+      events={events} 
+      // set it to my saved appointment data
+      eventContent={renderEventContent}
+      dateClick={handleDateClick} // TODO can do something with this instead of my way?
+      initialView="dayGridMonth"
+      headerToolbar={{
+        start: 'prev,next title', // used to be: 'add today prev,next title',
+        end: 'dayGridMonth,dayGridWeek,listWeek',
+      }}
+      weekends={weekends}
+    //  buttons={{ TODO CAN DO SOMETHING WITH THIS LATER? turn my current submit button into this
+      //  add: {
+      //    text: 'Add Event',
+     //     click() {
+        //    alert('handle add event...')
+      //    },
+      //  }
+      //}}
+      eventClick={
+        handleClickModal // was handleEventClick
+      } 
+      //weekends={false}
+    />
     </>
+    ) : (
+    //<button onClick={() => setWeekends(!weekends)}>
+      //toggle weekends
+    //</button>
+    <form onSubmit={handleUpload}>
+      <h1>Allocate Appointment Slots</h1>
+      <div>
+        <p>Date: (Enter the date in yyyy-mm-dd format (with dashes)): {date}</p>
+        <input 
+          type="text" 
+          value={date} 
+          onChange={handleDateChange} 
+          placeholder="Enter the date" 
+        />
+      </div>
+      <div>
+        <p>Time- (Enter the time in 00:00 military time format): {time}</p>
+        <input 
+          type="text" 
+          value={time} 
+          onChange={handleTimeChange} 
+          placeholder="Enter the time" 
+        />
+      </div>
+      <div>
+        <p>Total Slots: {total_slots}</p>
+        <input 
+          type="text" 
+          value={total_slots} 
+          onChange={handleTotalSlotsChange} 
+          placeholder="Enter the total appointment slot amount" 
+        />
+      </div>
+    <button type="submit">
+        Submit</button>
+
+    <FullCalendar
+      // credit: https://fullcalendar.io/docs/react
+      colorScheme='dark'
+      plugins={[
+        themePlugin,
+        dayGridPlugin,
+        listPlugin,
+      ]}
+      events={events} 
+      // set it to my saved appointment data
+      eventContent={renderEventContent}
+      dateClick={handleDateClick} // TODO can do something with this instead of my way?
+      initialView="dayGridMonth"
+      headerToolbar={{
+        start: 'prev,next title', // used to be: 'add today prev,next title',
+        end: 'dayGridMonth,dayGridWeek,listWeek',
+      }}
+      weekends={weekends}
+    //  buttons={{ TODO CAN DO SOMETHING WITH THIS LATER? turn my current submit button into this
+      //  add: {
+      //    text: 'Add Event',
+     //     click() {
+        //    alert('handle add event...')
+      //    },
+      //  }
+      //}}
+      //eventClick={handleShowModal} // was handleEventClick
+      //weekends={false}
+    />
+    </form>
+    )}
+  </>
   );
 }
 export default DayPage;
