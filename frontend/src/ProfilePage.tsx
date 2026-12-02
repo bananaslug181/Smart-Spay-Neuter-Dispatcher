@@ -109,18 +109,8 @@ function ProfilePage() {
     <form>
       <h1>View Your Profile</h1>
       <h2>Registered as a Clinic</h2>
-      <div>
-          <p>First Name: {currentUser?.first_name}</p>
-      </div>
-      <div>
-        <p>Last Name: {currentUser?.last_name}</p>
-      </div>
-      <div>
-          <p>Email: {currentUser?.email}</p>
-      </div>
     </form>
     )
-    
   }
   
   <button type="button" onClick={handleLogout}>

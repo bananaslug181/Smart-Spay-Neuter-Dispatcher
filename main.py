@@ -347,11 +347,11 @@ def delete_user(id):
     return user, 204
     
 ############################### RESERVATIONS ########################################
-# Create Reservation
+# Create a Reservation
 @app.route('/' + RESERVATIONS, methods = ["POST"])
 def create_reservation():
     content = request.get_json()
-    required_content = ['user_id', 'appointment_id', 'patient_details']
+    required_content = ['user_id', 'appointment_id', 'patient_details', 'clinic_id']
     # make sure body has content before adding
     if body_has_content(content, required_content) is False:
         return REQUEST_MISSING_ATTRIBUTE, 400
@@ -360,6 +360,7 @@ def create_reservation():
     new_reservation = datastore.Entity(key=new_key)
     new_reservation.update({
         'user_id': content['user_id'],
+        'clinic_id': content['clinic_id'],
         'appointment_id': content['appointment_id'],
         'patient_details': content['patient_details'],
     })
@@ -368,7 +369,6 @@ def create_reservation():
     # decrement the available appointment count TODO
     decrease_available_appointments(int(content['appointment_id'])) 
     return (new_reservation, 201)
-
 
 # GET A RESERVATION
 @app.route('/' + RESERVATIONS + '/<int:id>', methods=['GET'])
@@ -406,7 +406,7 @@ def put_reservation():
     return (reservation, 200)
 
 # LIST A USER'S RESERVATIONS
-@app.route('/' + USERS + '/<int:user_id>/reservations', methods=['GET'])
+@app.route('/' + USERS + '/<string:user_id>/' + RESERVATIONS, methods=['GET'])
 def list_users_reservations(user_id):
     query = client.query(kind=RESERVATIONS)
     query.add_filter(filter=PropertyFilter('user_id', '=', user_id))
