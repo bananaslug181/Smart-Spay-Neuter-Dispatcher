@@ -124,12 +124,33 @@ function DayPage() {
       credentials: "include",
     })
     .then((res) => res.json())
-    .then((data) => {
-      console.log("Event data: ", data);      
-      setEvents(data); // set the event array to the appointment data
-    })
-    .catch((err) => {
-      console.log(err);
+    .then((reservations) => {
+      console.log("RESERVATIONS FETCHED: ", reservations); 
+      // loop through each reservation, add the appointment's date and time info to the event array
+      for (const reservation of reservations) {
+        console.log("reservation['appointment_id']: ", reservation['appointment_id'])
+        fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            console.log("APPOINTMENT FETCHED: ", data); 
+            // set the event array to the appointment data
+            const title = data
+            const calendar_event = {
+              'title': 'PLACEHOLDER TITLE',
+              'date': data['date']
+            }
+            setEvents([calendar_event]); // set the event array to the appointment data
+          })
+          .catch((err) => {
+          console.log(err);
+        });
+      }
     });
   }
     

@@ -188,7 +188,7 @@ def post_appointment():
 
 
 # GET AN APPOINTMENT
-@app.route('/' + 'appointment' + '/<string:id>', methods=["GET"])
+@app.route('/' + 'appointment' + '/<int:id>', methods=["GET"])
 def get_appointment(id):
     appointment_key = client.key(APPOINTMENTS, id)
     appointment = client.get(appointment_key)
