@@ -100,9 +100,6 @@ function ProfilePage() {
       <div>
         <p>Last Name: {currentUser?.last_name}</p>
       </div>
-      <div>
-          <p>Email: {currentUser?.email}</p>
-      </div>
     </form>
 
     ) : (
