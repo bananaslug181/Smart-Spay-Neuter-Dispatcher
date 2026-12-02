@@ -6,7 +6,7 @@ import { Link, useParams } from 'react-router-dom'
 import { AppointmentData, ReservationData } from './types/dispatcher'
 import { UserSession, UserData } from './types/dispatcher'
 import FullCalendar from "@fullcalendar/react";
-import ModalBox from "./components/ModalBox";
+import PatientInfoModal from "./components/PatientInfoModal";
 import {
   EventApi,
   DateSelectInfo,
@@ -78,7 +78,7 @@ function DayPage() {
     // credit: https://github.com/fullcalendar/fullcalendar-examples/blob/main/react19/src/DemoApp.tsx 
   function handleClickModal(clickInfo: EventClickInfo) {
     setIsModalVisible(true);
-    setselectedReservationId(clickInfo.event.id) // set selected appointment id
+    setselectedReservationId(clickInfo.event.id) // set selected reservation id that was previously set when loading reservations into the events
   }
 
   /// GET THE CURRENT USER
@@ -89,7 +89,7 @@ function DayPage() {
       })
       .then((res) => res.json())
       .then((data: UserData) => {
-        console.log(data);
+        //console.log(data);
         if (data.user_id) {
         setCurrentUser({
           login: true,
@@ -125,10 +125,10 @@ function DayPage() {
     })
     .then((res) => res.json())
     .then((reservations) => {
-      console.log("RESERVATIONS FETCHED: ", reservations); 
+      //console.log("RESERVATIONS FETCHED: ", reservations); 
       // loop through each reservation, add the appointment's date and time info to the event array
       for (const reservation of reservations) {
-        console.log("reservation['appointment_id']: ", reservation['appointment_id'])
+        //console.log("reservation['appointment_id']: ", reservation['appointment_id'])
         fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
         method: "GET",
         headers: {
@@ -138,12 +138,13 @@ function DayPage() {
         })
           .then((res) => res.json())
           .then((appointment) => {
-            console.log(appointment);
+            //console.log(appointment);
             // set the event array to the appointment data
             const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
             const calendar_event = {
               'title': title,
-              'date': appointment['date']
+              'date': appointment['date'],
+              'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
             }
             setEvents([calendar_event]); // set the event array to the appointment data
           })
@@ -182,7 +183,7 @@ function DayPage() {
     <>
     <div className="relative"> 
       {isModalVisible && (
-        <ModalBox 
+        <PatientInfoModal 
           onClose={handleCloseModal}
           userID={currentUser?.user_id ?? ''}
           selectedReservationId={selectedReservationId}

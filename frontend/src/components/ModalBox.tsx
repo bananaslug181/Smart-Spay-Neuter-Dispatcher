@@ -103,7 +103,7 @@ interface ModalProps {
     <div className="modal">
         <div className="modal-content">
             <nav className="modal-content">
-            <span className="text-lg">Modal</span>
+            <span className="text-lg"></span>
             <button
                 className="close"
                 onClick={onClose}
