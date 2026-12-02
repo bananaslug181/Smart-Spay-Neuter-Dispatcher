@@ -145,7 +145,7 @@ def logout():
     #session.pop("user_id", None)
     session.clear()
     # credit: https://www.itflashcards.com/cheatsheets/flask/ 
-    session.permanent = True                       # respects PERMANENT_SESSION_LIFETIME
+    #session.permanent = True                       # respects PERMANENT_SESSION_LIFETIME
     #app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
     return redirect(
         FRONTEND_URL + '/login'
@@ -397,7 +397,7 @@ def put_reservation():
     reservation.update({
         'user_id': int(content['user_id']),
         'clinic_id': int(content['clinic_id']),
-        'appointment_id': int(content['appointment_id']),
+        'appointment_id': content['appointment_id'],
         'patient_details': content['patient_details'],
         'date': content['date'],
         'time': content['time']
@@ -410,7 +410,7 @@ def put_reservation():
 @app.route('/' + USERS + '/<int:user_id>/reservations', methods=['GET'])
 def list_users_reservations(user_id):
     query = client.query(kind=RESERVATIONS)
-    query.add_filter('user_id', '=', user_id)
+    query.add_filter(filter=PropertyFilter('user_id', '=', user_id))
     results = list(query.fetch())
     for r in results:
         r['id'] = r.key.id

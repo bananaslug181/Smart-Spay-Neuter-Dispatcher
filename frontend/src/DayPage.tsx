@@ -150,8 +150,8 @@ function DayPage() {
     // dont fetch until there is a user id to fetch with NEVERMIND, appointments not attached to users
     //if (!currentUser?.user_id) return;
     // must have a clinic selected
-    if (!selectedClinicId) return;
-    fetch(`${API_BASE_URL}/appointments/${selectedClinicId}`, {// could put this in dispatcherapi.ts
+    //if (!selectedClinicId) return;
+    fetch(`${API_BASE_URL}/users/${selectedClinicId}`, {// could put this in dispatcherapi.ts
       method: "GET",
       headers: {
         "Content-Type": "application/json",

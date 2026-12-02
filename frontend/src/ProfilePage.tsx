@@ -74,7 +74,10 @@ function ProfilePage() {
     });
   }, []);
 
-  
+  function handleLogout() {
+    window.location.href = `${API_BASE_URL}/logout`;
+  }
+
   return (
     // reference: https://www.w3schools.com/css/css_navbar.asp 
     <>
@@ -117,8 +120,12 @@ function ProfilePage() {
       </div>
     </form>
     )
+    
   }
-    </>
+  
+  <button type="button" onClick={handleLogout}>
+    Logout</button>
+  </>
   );
 }
 export default ProfilePage;
