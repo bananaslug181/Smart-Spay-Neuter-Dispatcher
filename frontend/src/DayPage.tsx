@@ -137,13 +137,13 @@ function DayPage() {
         credentials: "include",
         })
           .then((res) => res.json())
-          .then((data) => {
-            console.log("APPOINTMENT FETCHED: ", data); 
+          .then((appointment) => {
+            console.log(appointment);
             // set the event array to the appointment data
-            const title = data
+            const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
             const calendar_event = {
-              'title': 'PLACEHOLDER TITLE',
-              'date': data['date']
+              'title': title,
+              'date': appointment['date']
             }
             setEvents([calendar_event]); // set the event array to the appointment data
           })
