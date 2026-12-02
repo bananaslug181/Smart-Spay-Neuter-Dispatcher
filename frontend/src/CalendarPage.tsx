@@ -134,6 +134,12 @@ function CalendarPage() {
           user_id: data.user_id,
           role: data.role
         });
+        // if the user is a clinic, set them as the selectedClinicId
+        if (data.role === 'clinic') {
+          setSelectedClinicId(data.user_id);
+          fetchAppointments(data.user_id) // load in the calendar event data
+        }
+        
         } else {
           setIsAuthenticated(false); // TODO should be ()?
           //csrf();
@@ -149,7 +155,7 @@ function CalendarPage() {
     if (!clinicId) return
     // dont fetch until there is a user id to fetch with NEVERMIND, appointments not attached to users
     //if (!currentUser?.user_id) return;
-    // must have a clinic selected
+
     if (!selectedClinicId) return;
     fetch(`${API_BASE_URL}/appointments/${selectedClinicId}`, {// could put this in dispatcherapi.ts
       method: "GET",

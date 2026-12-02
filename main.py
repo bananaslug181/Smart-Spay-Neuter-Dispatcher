@@ -168,20 +168,19 @@ def logged_out():
 @app.route('/' + APPOINTMENTS, methods=["POST"])
 def post_appointment():
     content = request.get_json()
-    required_content=['clinic_id', 'date', 'time', 'total_slots', 'slots_available']
+    required_content=['clinic_id', 'date', 'time', 'total_slots']
     # make sure body has all the content before attempting to add
     if body_has_content(content, required_content) is False:
         return REQUEST_MISSING_ATTRIBUTE, 400
     # make new key for database
-    my_new_key = str(content['clinic_id']) + '+' + content['date'] # that way only one appointment cluster can exist per day?
-    new_key = client.key(APPOINTMENTS, my_new_key)
+    new_key = client.key(APPOINTMENTS)
     new_appointment = datastore.Entity(key=new_key)
     new_appointment.update({
         'clinic_id': str(content['clinic_id']),
         'date': content['date'],
         'time': content['time'],
         'total_slots': content['total_slots'],
-        'slots_available': content['slots_available']
+        'slots_available': content['total_slots'] # start slots available with the original total slots
     })
     client.put(new_appointment)
     new_appointment['id'] = new_appointment.key.id
@@ -448,4 +447,4 @@ def body_has_content(content, required_content):
 
 if __name__ == "__main__":
     # only for local running
-    app.run(host="127.0.0.1", port=8001, debug=True, use_reloader=False)
+    app.run(host="127.0.0.1", port=8001, debug=True, use_reloader=True)
