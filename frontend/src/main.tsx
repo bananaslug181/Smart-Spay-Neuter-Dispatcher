@@ -13,9 +13,10 @@ createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
-        <Route path="/day" element={<DayView />} />
+        <Route path="/myreservations" element={<DayView />} // should rename the page to "MyReservationsView"
+         />
         <Route path="/profile" element={<ProfileView />} />
-        <Route path="/calendar" element={<CalendarView />} />
+        <Route path="/appointments" element={<CalendarView />} />
         <Route path="/login" element={<LoginView />} />
       </Routes>
     </BrowserRouter>

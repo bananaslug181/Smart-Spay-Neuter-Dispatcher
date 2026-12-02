@@ -113,7 +113,7 @@ interface ModalProps {
             })
             .then((res) => res.json())
             .then((data) => {
-                console.log("RESERVATION DATA!!!!!!!!!!!!!!!" + data);
+                //console.log("RESERVATION DATA!!!!!!!!!!!!!!!" + data);
                 setReservation(data)
         })
     }, [selectedReservationId])
@@ -134,6 +134,7 @@ interface ModalProps {
             <div className="modal-content">
                 <h1>Reservation Details</h1>
                 <div>
+                  <p><strong>Clinic ID:</strong> {reservation.clinic_id}</p>
                   <p><strong>Cat Name:</strong> {reservation.name}</p>
                   <p><strong>Gender:</strong> {reservation.patient_details?.gender}</p>
                   <p><strong>Age:</strong> {reservation.patient_details?.age}</p>

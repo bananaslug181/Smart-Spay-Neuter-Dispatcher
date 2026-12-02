@@ -1,3 +1,5 @@
+// supposed to be Reservations Calendar Page
+
 //import { editAppointment } from './services/dispatcherAPI'
 import { addAppointment, addReservation } from './services/dispatcherAPI'
 import {getAppointment} from './services/dispatcherAPI'
@@ -174,8 +176,8 @@ function DayPage() {
   <>
     <nav className="navbar">
       <ul className="nav-links">
-        <li><Link to="/day">Day View</Link></li>
-        <li><Link to="/calendar">Calendar</Link></li>
+        <li><Link to="/myreservations">My Reservations</Link></li>
+        <li><Link to="/appointments">Available Appointments</Link></li>
         <li><Link to="/profile">Profile</Link></li>
       </ul>
     </nav>
