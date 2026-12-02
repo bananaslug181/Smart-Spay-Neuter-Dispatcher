@@ -85,8 +85,9 @@ function CalendarPage() {
       }
       try {
         // send the to the backend
-        const newAppointmentData = await addAppointment(payload);
-        // TODO: do something
+        await addAppointment(payload);
+        // re-fetch the appointments after clinic adds an appointment
+        fetchAppointments(currentUser?.user_id ?? '')
       } catch (error) {
         setError("Failed to create new appointment.");
       }
