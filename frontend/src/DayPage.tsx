@@ -316,44 +316,50 @@ function DayPage() {
             />
           )}
       </div>
-      <FullCalendar
-        // credit: https://fullcalendar.io/docs/react
-        colorScheme='dark'
-        plugins={[
-          themePlugin,
-          dayGridPlugin,
-          listPlugin,
-        ]}
-        events={events} 
-        // set it to my saved appointment data
-        eventContent={renderEventContent}
-        initialView="listDay"
-        headerToolbar={{
-          start: 'prev,next title', // used to be: 'add today prev,next title',
-          //end: 'listDay',
-        }}
-        //weekends={weekends}
-        eventClick={ handleClickModal } 
-      />
-      <FullCalendar
-        // credit: https://fullcalendar.io/docs/react
-        colorScheme='dark'
-        plugins={[
-          themePlugin,
-          dayGridPlugin,
-          listPlugin,
-        ]}
-        events={waitlist} 
-        // set it to my saved appointment data
-        eventContent={renderEventContent}
-        initialView="listDay"
-        headerToolbar={{
-          start: 'prev,next title', // used to be: 'add today prev,next title',
-          //end: 'listDay',
-        }}
-        //weekends={weekends}
-        eventClick={ handleClickModal } 
-      />
+      <div>
+        <h3>Scheduled Patients</h3>
+        <FullCalendar
+          // credit: https://fullcalendar.io/docs/react
+          colorScheme='dark'
+          plugins={[
+            themePlugin,
+            dayGridPlugin,
+            listPlugin,
+          ]}
+          events={events} 
+          // set it to my saved appointment data
+          eventContent={renderEventContent}
+          initialView="listDay"
+          headerToolbar={{
+            start: 'prev,next title', // used to be: 'add today prev,next title',
+            //end: 'listDay',
+          }}
+          //weekends={weekends}
+          eventClick={ handleClickModal } 
+        />
+      </div>
+      <div>
+        <h3>Patients on Waitlist</h3>
+        <FullCalendar
+          // credit: https://fullcalendar.io/docs/react
+          colorScheme='dark'
+          plugins={[
+            themePlugin,
+            dayGridPlugin,
+            listPlugin,
+          ]}
+          events={waitlist} 
+          // set it to my saved appointment data
+          eventContent={renderEventContent}
+          initialView="listDay"
+          headerToolbar={{
+            start: 'prev,next title', // used to be: 'add today prev,next title',
+            //end: 'listDay',
+          }}
+          //weekends={weekends}
+          eventClick={ handleClickModal } 
+        />
+      </div>
     </div>
     </>
     )}
