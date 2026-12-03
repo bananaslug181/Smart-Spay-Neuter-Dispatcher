@@ -288,15 +288,14 @@ function CalendarPage() {
       <>
     <div className="relative"> 
     </div>
-    <form onSubmit={handleUpload}>
-      {isModalVisible && (
+    {isModalVisible && (
         <ModalBox 
           onClose={handleCloseModal}
           userID={currentUser?.user_id ?? ''}
           selectedAppointmentId={selectedAppointmentId}
           />
         )}
-
+    <form onSubmit={handleUpload}>
       <h1>Allocate Appointment Slots</h1>
       <div>
         <p>Date: (Enter the date in yyyy-mm-dd format (with dashes)): {date}</p>
@@ -345,17 +344,7 @@ function CalendarPage() {
         start: 'prev,next title', // used to be: 'add today prev,next title',
         end: 'dayGridMonth,dayGridWeek,listWeek',
       }}
-      weekends={weekends}
-    //  buttons={{ TODO CAN DO SOMETHING WITH THIS LATER? turn my current submit button into this
-      //  add: {
-      //    text: 'Add Event',
-     //     click() {
-        //    alert('handle add event...')
-      //    },
-      //  }
-      //}}
       eventClick={handleClickModal} // was handleEventClick
-      //weekends={false}
     />
     </form>
     

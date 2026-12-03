@@ -65,8 +65,6 @@ interface ModalProps {
         setSuccess(false);
         console.log("CURRENTUSER INSIDE MODAL BOX: ", userID);
         console.log("EVENTID INSIDE MODAL BOX: ", selectedAppointmentId);
-        // re-populate the calendar with new decremented appointment slots?
-
         const payload: ReservationData = {
             user_id: userID, // the clinic id is just the user_id, cuz only clinics are allowed to allocate appointments 
             appointment_id: selectedAppointmentId,
@@ -80,7 +78,6 @@ interface ModalProps {
             },
             status: ''
             }
-
             try {
                 // send the to the backend
                 await addReservation(payload);
@@ -89,7 +86,6 @@ interface ModalProps {
                 setError("Failed to create new reservation.");
             } finally {
                 onClose() // close the window after data sends
-
             }
     };
 
@@ -139,7 +135,7 @@ interface ModalProps {
                         type="text" 
                         value={underweightStatus} 
                         onChange={handleUnderweightStatuschange} 
-                        placeholder="Is the cat underweight? Type yes or no" 
+                        placeholder="yes/no: cat underweight?" 
                         />
                     </div>
                     <div>
@@ -147,7 +143,7 @@ interface ModalProps {
                         type="text" 
                         value={longDistanceTravel} 
                         onChange={handlelongDistanceTravelChange} 
-                        placeholder="Do you live further than 3 hours away from the clinic? Type yes or no" 
+                        placeholder="yes/no: from out of town?" 
                         />
                     </div>
                     <div>
@@ -155,7 +151,7 @@ interface ModalProps {
                         type="text" 
                         value={distanceFromClinic} 
                         onChange={handleDistanceFromClinicChange} 
-                        placeholder="How far will the cat be stored from the clinic?" 
+                        placeholder="Current miles from clinic?" 
                         />
                     </div>
                     <button type="submit">Submit</button>
