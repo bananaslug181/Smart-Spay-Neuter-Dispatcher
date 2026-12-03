@@ -101,7 +101,7 @@ function DayPage() {
         // if the user is a clinic, set them as the selectedClinicId
         if (data.role === 'clinic') {
           setSelectedClinicId(data.user_id);
-          fetchReservations(data.user_id) // load in the calendar event data
+          fetchReservationsForUser(data.user_id) // load in the calendar event data
         }
         
         } else {
@@ -115,7 +115,7 @@ function DayPage() {
     }, []);
 
  
-  const fetchReservations = async (userId: string) => {
+  const fetchReservationsForUser = async (userId: string) => {
     if (!userId) return
     // dont fetch until there is a user id to fetch with
     const res = await fetch(`${API_BASE_URL}/users/${userId}/reservations`, {// could put this in dispatcherapi.ts
@@ -158,13 +158,66 @@ function DayPage() {
       setEvents([eventsArray]); // set the event array to the appointment data
     };
   }
+
+  
+  const fetchReservationsForClinic = async (userId: string) => {
+    if (!userId) return
+    // dont fetch until there is a user id to fetch with
+    const res = await fetch(`${API_BASE_URL}/clinics/${userId}/reservations`, {// could put this in dispatcherapi.ts
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    })
+    const reservations = await res.json();
+      console.log("RESERVATIONS FETCHED: ", reservations); 
+      // loop through each reservation, add the appointment's date and time info to the event array
+      setEvents([]) // start with fresh empty array
+      const eventsArray: any[] = []
+      for (const reservation of reservations) {
+        console.log("reservation['appointment_id']: ", reservation['appointment_id'])
+        const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        })
+          .then((res) => res.json())
+          .then((appointment) => {
+            console.log(appointment);
+            // set the event array to the appointment data
+            const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
+            const calendar_event = {
+              'title': title,
+              'date': appointment['date'],
+              'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
+            }
+            eventsArray.push(calendar_event)
+          })
+          .catch((err) => {
+          console.log(err);
+        });
+      
+      setEvents([eventsArray]); // set the event array to the appointment data
+    };
+  }
     
-  // FETCH THE RESERVATIONS
+  // FETCH THE RESERVATIONS FOR THE USER if User signed in
   // get the reservations, credit: https://testdriven.io/blog/flask-spa-auth/
   useEffect( () => {
-    fetchReservations(currentUser?.user_id ?? '')
+    fetchReservationsForUser(currentUser?.user_id ?? '')
   }, 
   [currentUser, isModalVisible]); // run again when there is a current user or when user opens or closes reservation form
+      
+  // FETCH THE RESERVATIONS FOR THE CLINIC if Clinic signed in
+  // get the reservations, credit: https://testdriven.io/blog/flask-spa-auth/
+  useEffect( () => {
+    fetchReservationsForClinic(currentUser?.user_id ?? '')
+  }, 
+  [currentUser, isModalVisible]); // run again when there is a current user or when user opens or closes reservation form
+
 
   function handleSubmit(e: React.FormEvent) {
     // Prevent the browser from reloading the page
@@ -173,61 +226,84 @@ function DayPage() {
   }
 
   return (
-    // references: https://www.w3schools.com/css/css_navbar.asp
-    // https://dev.to/theedgebreaker/creating-a-simple-modal-component-in-react-with-typescript-for-beginners-42ac
-  <>
-    <nav className="navbar">
-      <ul className="nav-links">
-        <li><Link to="/myreservations">My Reservations</Link></li>
-        <li><Link to="/appointments">Available Appointments</Link></li>
-        <li><Link to="/profile">Profile</Link></li>
-      </ul>
-    </nav>
-  
+      // references: https://www.w3schools.com/css/css_navbar.asp
+      // https://dev.to/theedgebreaker/creating-a-simple-modal-component-in-react-with-typescript-for-beginners-42ac
     <>
-    <div className="relative"> 
-      {isModalVisible && (
-        <PatientInfoModal 
-          onClose={handleCloseModal}
-          userID={currentUser?.user_id ?? ''}
-          selectedReservationId={selectedReservationId}
-          />
-        )}
-    </div>
+      <nav className="navbar">
+        <ul className="nav-links">
+          <li><Link to="/myreservations">My Reservations</Link></li>
+          <li><Link to="/appointments">Available Appointments</Link></li>
+          <li><Link to="/profile">Profile</Link></li>
+        </ul>
+      </nav>
+    
+      {currentUser?.role == 'client' ?(
+      <>
+      <div className="relative"> 
+        {isModalVisible && (
+          <PatientInfoModal 
+            onClose={handleCloseModal}
+            userID={currentUser?.user_id ?? ''}
+            selectedReservationId={selectedReservationId}
+            />
+          )}
+      </div>
 
-    <FullCalendar
-      // credit: https://fullcalendar.io/docs/react
-      colorScheme='dark'
-      plugins={[
-        themePlugin,
-        dayGridPlugin,
-        listPlugin,
-      ]}
-      events={events} 
-      // set it to my saved appointment data
-      eventContent={renderEventContent}
-      dateClick={handleDateClick} // TODO can do something with this instead of my way?
-      initialView="dayGridMonth"
-      headerToolbar={{
-        start: 'prev,next title', // used to be: 'add today prev,next title',
-        end: 'dayGridMonth,dayGridWeek,listWeek',
-      }}
-      weekends={weekends}
-    //  buttons={{ TODO CAN DO SOMETHING WITH THIS LATER? turn my current submit button into this
-      //  add: {
-      //    text: 'Add Event',
-     //     click() {
-        //    alert('handle add event...')
-      //    },
-      //  }
-      //}}
-      eventClick={
-        handleClickModal // was handleEventClick
-      } 
-      //weekends={false}
-    />
+      <FullCalendar
+        // credit: https://fullcalendar.io/docs/react
+        colorScheme='dark'
+        plugins={[
+          themePlugin,
+          dayGridPlugin,
+          listPlugin,
+        ]}
+        events={events} 
+        // set it to my saved appointment data
+        eventContent={renderEventContent}
+        dateClick={handleDateClick} // TODO can do something with this instead of my way?
+        initialView="dayGridMonth"
+        headerToolbar={{
+          start: 'prev,next title', // used to be: 'add today prev,next title',
+          end: 'dayGridMonth,dayGridWeek,listWeek',
+        }}
+        eventClick={
+          handleClickModal // was handleEventClick
+        } 
+      />
+        </>
+      ) : (
+      // User is a Clinic
+      <>
+      <div className="relative"> 
+        {isModalVisible && (
+          <PatientInfoModal 
+            onClose={handleCloseModal}
+            userID={currentUser?.user_id ?? ''}
+            selectedReservationId={selectedReservationId}
+            />
+          )}
+      </div>
+      <FullCalendar
+        // credit: https://fullcalendar.io/docs/react
+        colorScheme='dark'
+        plugins={[
+          themePlugin,
+          dayGridPlugin,
+          listPlugin,
+        ]}
+        events={events} 
+        // set it to my saved appointment data
+        eventContent={renderEventContent}
+        initialView="listDay"
+        headerToolbar={{
+          start: 'prev,next title', // used to be: 'add today prev,next title',
+          end: 'dayGridMonth,dayGridWeek,listWeek',
+        }}
+        weekends={weekends}
+        eventClick={ handleClickModal } 
+      />
     </>
-
+    )}
   </>
   );
 }

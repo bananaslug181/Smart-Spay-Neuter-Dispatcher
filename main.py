@@ -416,7 +416,7 @@ def list_users_reservations(user_id):
     return results, 200
 
 # LIST A CLINIC'S RESERVATIONS
-@app.route('/' + CLINICS + '/<int:clinic_id>/reservations', methods=['GET'])
+@app.route('/' + CLINICS + '/<string:clinic_id>/' + RESERVATIONS, methods=['GET'])
 def list_clinics_reservations(clinic_id):
     query = client.query(kind=RESERVATIONS)
     query.add_filter('clinic_id', '=', clinic_id)
