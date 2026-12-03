@@ -386,26 +386,38 @@ def create_reservation():
     if body_has_content(content, required_content) is False:
         return REQUEST_MISSING_ATTRIBUTE, 400
     # TODO check that patient_details also has content
-
+    
     # get the appointment to save the appointment ID into the reservation data
     appointment_key = client.key(APPOINTMENTS, int(content['appointment_id']))
     appointment = client.get(appointment_key)
     if appointment is None:
         return APPOINTMENT_NOT_FOUND, 404
-    
-    new_key = client.key(RESERVATIONS)
-    new_reservation = datastore.Entity(key=new_key)
-    new_reservation.update({
-        'user_id': content['user_id'],
-        'appointment_id': content['appointment_id'],
-        'patient_details': content['patient_details'],
-        'status': 'active' # set the status to "active" (not cancelled or waitlisted)
-    })
+
+    # check if appointment slots all filled, if so, add to waitlist instead
+    if appointment['slots_available'] < 1:
+        # set status to waitlisted
+        new_key = client.key(RESERVATIONS)
+        new_reservation = datastore.Entity(key=new_key)
+        new_reservation.update({
+            'user_id': content['user_id'],
+            'appointment_id': content['appointment_id'],
+            'patient_details': content['patient_details'],
+            'status': 'waitlisted'
+        })
+    else: 
+        new_key = client.key(RESERVATIONS)
+        new_reservation = datastore.Entity(key=new_key)
+        new_reservation.update({
+            'user_id': content['user_id'],
+            'appointment_id': content['appointment_id'],
+            'patient_details': content['patient_details'],
+            'status': 'active' # set the status to "active" (not cancelled or waitlisted)
+        })
+        # decrement the available appointment count
+        decrease_available_appointments(int(content['appointment_id'])) 
     new_reservation['clinic_id'] = appointment['clinic_id']
     client.put(new_reservation)
     new_reservation['id'] = new_reservation.key.id
-    # decrement the available appointment count
-    decrease_available_appointments(int(content['appointment_id'])) 
     return (new_reservation, 201)
 
 # GET A RESERVATION
@@ -481,7 +493,7 @@ def cancel_reservation(id):
         return APPOINTMENT_NOT_FOUND, 404
     # check if clinic is at max capacity for that day
     if appointment['slots_available'] < 1:
-        # at max capacity, trigger waitlist logic
+        # TODO at max capacity, add first priority waitlist client?
         pass
     else:
         # but make sure that the total slots won't be overflown

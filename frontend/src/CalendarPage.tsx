@@ -230,7 +230,7 @@ function CalendarPage() {
     <form onSubmit={handleSubmit}>
       <div> {/* Adapted from: https://react.dev/reference/react-dom/components/select */}
         <label>
-        Pick a clinic ID or ask your local clinic for theirs:
+        Pick a clinic ID, ask your local clinic for theirs:
         <select
           value={selectedClinicId}
           onChange={(e) => setSelectedClinicId(e.target.value)}  
