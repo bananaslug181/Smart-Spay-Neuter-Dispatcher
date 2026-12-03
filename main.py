@@ -496,6 +496,7 @@ def list_clinics_reservations(clinic_id):
     results = list(query.fetch())
     for r in results:
         r['id'] = r.key.id
+    results.sort(key=lambda r: int(r.get('priority_score') or 0), reverse=True)
     return results, 200
 
 # CANCEL A RESERVATION

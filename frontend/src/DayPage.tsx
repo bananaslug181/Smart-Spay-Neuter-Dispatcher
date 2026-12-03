@@ -219,7 +219,7 @@ function DayPage() {
               .then((appointment) => {
                 console.log("WAITLISTED ASSOCIATED APPOITMENT: ", appointment);
                 // set the event array to the appointment data
-                const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
+                const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name'] + " Priority Score: " + reservation['priority_score']
                 const calendar_event = {
                   'title': title,
                   'date': appointment['date'],
