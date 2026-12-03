@@ -23,7 +23,6 @@ interface ModalProps {
     const [gender, setGender] = useState<string>('');
     const [age, setAge] = useState<number>();
     const [underweightStatus, setUnderweightStatus] = useState<string>('');
-    const [earTipStatus, setEarTipStatus] = useState<string>('');
     const [longDistanceTravel, setLongDistanceTravel] = useState<string>('');
     const [distanceFromClinic, setDistanceFromClinic] = useState<string>('');
     const [error, setError] = useState<string | null>(null);
@@ -49,10 +48,6 @@ interface ModalProps {
     const handleUnderweightStatuschange = 
     (e: React.ChangeEvent<HTMLInputElement>) => {
         setUnderweightStatus(e.target.value);
-    };
-    const handleEarTipStatusChange = 
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-        setEarTipStatus(e.target.value);
     };
     const handlelongDistanceTravelChange = 
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -80,7 +75,6 @@ interface ModalProps {
                 'gender': gender,
                 'age': age ?? 0,
                 'underweight': underweightStatus,
-                'ear_tipped': earTipStatus,
                 'long_distance_travel': longDistanceTravel,
                 'distance_from_clinic': Number(distanceFromClinic)
             },
@@ -146,14 +140,6 @@ interface ModalProps {
                         value={underweightStatus} 
                         onChange={handleUnderweightStatuschange} 
                         placeholder="Is the cat underweight? Type yes or no" 
-                        />
-                    </div>
-                    <div>
-                        <input 
-                        type="text" 
-                        value={earTipStatus} 
-                        onChange={handleEarTipStatusChange} 
-                        placeholder="Is the cat's ear tipped? Type yes or no" 
                         />
                     </div>
                     <div>

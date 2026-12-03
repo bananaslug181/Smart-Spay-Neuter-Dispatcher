@@ -40,7 +40,6 @@ export interface PatientDetails {
     gender: string;
     age: number;
     underweight: string; // todo CHANGE THESE TO BOOLEANS LATER
-    ear_tipped: string;
     long_distance_travel: string;
     distance_from_clinic: number;
 }
