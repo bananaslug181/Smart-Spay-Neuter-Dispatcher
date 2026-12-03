@@ -351,7 +351,7 @@ def delete_user(id):
 @app.route('/' + RESERVATIONS, methods = ["POST"])
 def create_reservation():
     content = request.get_json()
-    required_content = ['user_id', 'appointment_id', 'patient_details', 'clinic_id']
+    required_content = ['user_id', 'appointment_id', 'patient_details']
     # make sure body has content before adding
     if body_has_content(content, required_content) is False:
         return REQUEST_MISSING_ATTRIBUTE, 400
@@ -360,7 +360,6 @@ def create_reservation():
     new_reservation = datastore.Entity(key=new_key)
     new_reservation.update({
         'user_id': content['user_id'],
-        'clinic_id': content['clinic_id'],
         'appointment_id': content['appointment_id'],
         'patient_details': content['patient_details'],
     })

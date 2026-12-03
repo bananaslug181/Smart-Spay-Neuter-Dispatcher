@@ -91,10 +91,12 @@ interface ModalProps {
         try {
             // send the to the backend
             await addReservation(payload);
-            onClose() // close the window after data sends
-            // TODO: update calendar?
         } catch (error) {
+            console.error(error);
             setError("Failed to create new reservation.");
+        } finally {
+            onClose() // close the window after data sends
+
         }
     };
 
