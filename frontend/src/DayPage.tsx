@@ -101,7 +101,6 @@ function DayPage() {
         // if the user is a clinic, set them as the selectedClinicId
         if (data.role === 'clinic') {
           setSelectedClinicId(data.user_id);
-          fetchReservationsForUser(data.user_id) // load in the calendar event data
         }
         
         } else {
@@ -154,9 +153,8 @@ function DayPage() {
           .catch((err) => {
           console.log(err);
         });
-      
-      setEvents(eventsArray); // set the event array to the appointment data
-    };
+      };
+    setEvents(eventsArray); // set the event array to the appointment data
   }
 
   
@@ -171,12 +169,12 @@ function DayPage() {
       credentials: "include",
     })
     const reservations = await res.json();
-      console.log("RESERVATIONS FETCHED: ", reservations); 
+      console.log("RESERVATIONS FETCHED FOR CLINIC: ", reservations); 
       // loop through each reservation, add the appointment's date and time info to the event array
       setEvents([]) // start with fresh empty array
       const eventsArray: any[] = []
       for (const reservation of reservations) {
-        console.log("reservation['appointment_id']: ", reservation['appointment_id'])
+        console.log("FOR CLINIC: reservation['appointment_id']: ", reservation['appointment_id'])
         const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
         method: "GET",
         headers: {
@@ -186,7 +184,7 @@ function DayPage() {
         })
           .then((res) => res.json())
           .then((appointment) => {
-            console.log(appointment);
+            console.log("CLINICS APPOINTMENT: ", appointment);
             // set the event array to the appointment data
             const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
             const calendar_event = {
@@ -199,9 +197,8 @@ function DayPage() {
           .catch((err) => {
           console.log(err);
         });
-      
-      setEvents(eventsArray); // set the event array to the appointment data
-    };
+      };
+    setEvents(eventsArray); // set the event array to the appointment data
   }
     
   // FETCH THE RESERVATIONS FOR EITHER A USER OR A CLINIC
@@ -297,7 +294,7 @@ function DayPage() {
         initialView="listDay"
         headerToolbar={{
           start: 'prev,next title', // used to be: 'add today prev,next title',
-          end: 'dayGridMonth,dayGridWeek,listWeek',
+          end: 'listDay',
         }}
         weekends={weekends}
         eventClick={ handleClickModal } 
