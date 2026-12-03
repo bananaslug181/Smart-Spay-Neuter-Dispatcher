@@ -113,7 +113,7 @@ interface ModalProps {
             })
             .then((res) => res.json())
             .then((data) => {
-                //console.log("RESERVATION DATA!!!!!!!!!!!!!!!" + data);
+                console.log("RESERVATION DATA!!!!!!!!!!!!!!!" + data);
                 setReservation(data)
         })
     }, [selectedReservationId])
