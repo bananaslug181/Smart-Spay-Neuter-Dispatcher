@@ -9,6 +9,7 @@ import '../index.css'
 import { addReservation } from "../services/dispatcherAPI";
 import { UserSession, UserData } from '../types/dispatcher'
 const API_BASE_URL = (import.meta as ImportMeta & { readonly env: { readonly VITE_API_URL?: string } }).env.VITE_API_URL || 'http://localhost:8001';
+import { deleteReservation } from "../services/dispatcherAPI";
 
 
 interface ModalProps {
@@ -30,7 +31,8 @@ interface ModalProps {
     const [distanceFromClinic, setDistanceFromClinic] = useState<string>('');
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
-    const [reservation, setReservation] = useState(false)
+    const [reservation, setReservation] = useState<any>(null);
+
 
     // HANDLE RESERVATION CHANGES
     const handleAppointmentIdChange = 
@@ -101,6 +103,18 @@ interface ModalProps {
         }
     };
 */
+    const handleCancelReservation = async() => {
+        if (!selectedReservationId) return;
+        try {
+            // send the to the backend
+            await deleteReservation(selectedReservationId);
+        } catch (error) {
+            console.error(error);
+            setError("Failed to cancel the reservation.");
+        } finally {
+            onClose() // close the window after data sends
+        }
+    }
 
     useEffect(() => {
         if (!selectedReservationId) return;
@@ -133,17 +147,26 @@ interface ModalProps {
             </nav>
             <div className="modal-content">
                 <h1>Reservation Details</h1>
-                <div>
-                  <p><strong>Clinic ID:</strong> {reservation.clinic_id}</p>
-                  <p><strong>Cat Name:</strong> {reservation.patient_details?.name}</p>
-                  <p><strong>Gender:</strong> {reservation.patient_details?.gender}</p>
-                  <p><strong>Age:</strong> {reservation.patient_details?.age}</p>
-                  <p><strong>Underweight:</strong> {reservation.patient_details?.underweight}</p>
-                  <p><strong>Ear Tipped:</strong> {reservation.patient_details?.ear_tipped}</p>
-                  <p><strong>Over 3 Hours Away:</strong> {reservation.patient_details?.long_distance_travel}</p>
-                  <p><strong>Distance from Clinic:</strong> {reservation.patient_details?.distance_from_clinic}</p>
-                </div>
+                {!reservation ? (
+                    <p>Loading reservation details</p>
+                ) : (
+                    <div>
+                    <p><strong>Clinic ID:</strong> {reservation.clinic_id}</p>
+                    <p><strong>Cat Name:</strong> {reservation.patient_details?.name}</p>
+                    <p><strong>Gender:</strong> {reservation.patient_details?.gender}</p>
+                    <p><strong>Age:</strong> {reservation.patient_details?.age}</p>
+                    <p><strong>Underweight:</strong> {reservation.patient_details?.underweight}</p>
+                    <p><strong>Ear Tipped:</strong> {reservation.patient_details?.ear_tipped}</p>
+                    <p><strong>Over 3 Hours Away:</strong> {reservation.patient_details?.long_distance_travel}</p>
+                    <p><strong>Distance from Clinic:</strong> {reservation.patient_details?.distance_from_clinic}</p>
+                    </div>
+                )
+                }
+
             </div>
+            <button type="button" onClick={handleCancelReservation}>
+                Cancel Reservation
+            </button>
         </div>
     </div>
   );

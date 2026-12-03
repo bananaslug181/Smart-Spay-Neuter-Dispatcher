@@ -65,39 +65,38 @@ interface ModalProps {
 
     // ADD RESERVATION
     const handleUpload = async (e: React.FormEvent) => {
-    e.preventDefault(); // prevent page reloading
-    setError(null);
-    setSuccess(false);
-    console.log("CURRENTUSER INSIDE MODAL BOX: ", userID);
-    console.log("EVENTID INSIDE MODAL BOX: ", selectedAppointmentId);
-    // re-populate the calendar with new decremented appointment slots?
+        e.preventDefault(); // prevent page reloading
+        setError(null);
+        setSuccess(false);
+        console.log("CURRENTUSER INSIDE MODAL BOX: ", userID);
+        console.log("EVENTID INSIDE MODAL BOX: ", selectedAppointmentId);
+        // re-populate the calendar with new decremented appointment slots?
 
+        const payload: ReservationData = {
+            user_id: userID, // the clinic id is just the user_id, cuz only clinics are allowed to allocate appointments 
+            appointment_id: selectedAppointmentId,
+            patient_details: {
+                'name': patientName,
+                'gender': gender,
+                'age': age ?? 0,
+                'underweight': underweightStatus,
+                'ear_tipped': earTipStatus,
+                'long_distance_travel': longDistanceTravel,
+                'distance_from_clinic': Number(distanceFromClinic)
+            },
+            status: ''
+            }
 
-    const payload: ReservationData = {
-        user_id: userID, // the clinic id is just the user_id, cuz only clinics are allowed to allocate appointments 
-        appointment_id: selectedAppointmentId,
-        patient_details: {
-            'name': patientName,
-            'gender': gender,
-            'age': age ?? 0,
-            'underweight': underweightStatus,
-            'ear_tipped': earTipStatus,
-            'long_distance_travel': longDistanceTravel,
-            'distance_from_clinic': Number(distanceFromClinic)
-        },
-        status: ''
-        }
+            try {
+                // send the to the backend
+                await addReservation(payload);
+            } catch (error) {
+                console.error(error);
+                setError("Failed to create new reservation.");
+            } finally {
+                onClose() // close the window after data sends
 
-        try {
-            // send the to the backend
-            await addReservation(payload);
-        } catch (error) {
-            console.error(error);
-            setError("Failed to create new reservation.");
-        } finally {
-            onClose() // close the window after data sends
-
-        }
+            }
     };
 
 

@@ -369,6 +369,7 @@ def create_reservation():
         'user_id': content['user_id'],
         'appointment_id': content['appointment_id'],
         'patient_details': content['patient_details'],
+        'status': 'active' # set the status to "active" (not cancelled or waitlisted)
     })
     new_reservation['clinic_id'] = appointment['clinic_id']
     client.put(new_reservation)
@@ -432,16 +433,36 @@ def list_clinics_reservations(clinic_id):
         r['id'] = r.key.id
     return results, 200
 
+# CANCEL A RESERVATION
+# doesn't delete it, just sets its status to deleted
+@app.route('/' + RESERVATIONS + '/cancel/<int:id>', methods=["PUT"])
+def cancel_reservation(id):
+    reservation_key = client.key(RESERVATIONS, id)
+    reservation = client.get(reservation_key)
+    if reservation is None:
+        return RESERVATION_NOT_FOUND, 404
+    reservation['status'] = 'cancelled'
+    client.put(reservation)
+
+    # waitlist logic- if appointment slots are full, trigger the waitlist
+    # if the appointment slots are not full, just increase the available slots
+
+    # check if appointment slots are full
+
+    return 200
+
 # DELETE A RESERVATION
-@app.route('/' + RESERVATIONS + '<int:id>', methods=["DELETE"])
+@app.route('/' + RESERVATIONS + '/<int:id>', methods=["DELETE"])
 def delete_reservation(id):
     reservation_key = client.key(RESERVATIONS, id)
     reservation = datastore.Entity(key=reservation_key)
     # make sure reservation exists before deleting
     if reservation is None:
         return (RESERVATION_NOT_FOUND, 404)
+    # 
     client.delete(reservation_key)
     return reservation, 204
+
 
 ############################### HELPER FUNCTIONS #####################################
 

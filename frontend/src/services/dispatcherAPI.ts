@@ -108,3 +108,15 @@ export const getReservation = async (reservationID: string | number): Promise<Re
   }
   return response.json()
 };
+
+// cancel/delete reservation
+export const deleteReservation = async (reservationID: string | number): Promise<''> => {
+  const response = await fetch(`${API_BASE_URL}/reservations/cancel/${reservationID}`, {
+    method: 'PUT'
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Failed to cancel reservation' }));
+    throw new Error(error.detail || `Error: ${response.statusText}`);
+  }
+  return response.json()
+};
