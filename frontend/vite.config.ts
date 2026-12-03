@@ -17,11 +17,6 @@ export default defineConfig({
         changeOrigin: true, // Ensure the request appears to come from the frontend server
         //rewrite: (path) => path.replace(/^\/api/, ''), // Optional: Remove '/api' prefix
       },
-        '/appointments': {
-        target: 'http://localhost:8001', // Backend server
-        changeOrigin: true, // Ensure the request appears to come from the frontend server
-        //rewrite: (path) => path.replace(/^\/api/, ''), // Optional: Remove '/api' prefix
-      },
         '/reservations': {
         target: 'http://localhost:8001', // Backend server
         changeOrigin: true, // Ensure the request appears to come from the frontend server

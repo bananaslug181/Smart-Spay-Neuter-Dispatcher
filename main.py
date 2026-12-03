@@ -333,9 +333,10 @@ def get_users():
 @app.route('/' + CLINICS, methods=["GET"])
 def get_clinics():
     query = client.query(kind=USERS)
+    query.add_filter(filter=PropertyFilter('role', '=', 'clinic'))
     results = list(query.fetch())
     for r in results:
-        r['id'] = r.key.id
+        r['id'] = r.key.id_or_name
     return results, 200
 
 

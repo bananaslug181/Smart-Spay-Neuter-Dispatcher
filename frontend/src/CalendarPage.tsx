@@ -1,5 +1,5 @@
 //import { editAppointment } from './services/dispatcherAPI'
-import { addAppointment, addReservation } from './services/dispatcherAPI'
+import { addAppointment, addReservation, getClinics } from './services/dispatcherAPI'
 import {getAppointment} from './services/dispatcherAPI'
 import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -44,6 +44,7 @@ function CalendarPage() {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [currentUser, setCurrentUser] = useState<UserSession | null>(null);
   const [events, setEvents] = useState<any[]>([]);
+  const [clinics, setClinics] = useState<any[]>([]);
   const [weekends, setWeekends] = useState(true);
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<string>('')
   const [isAuthenticated, setIsAuthenticated] = useState(true);
@@ -152,6 +153,18 @@ function CalendarPage() {
     }, []);
 
  
+    // pre-populate the clinic menu drop down
+    useEffect(() => {
+      getClinics()
+        .then((res) => res.json())
+        .then((data) => {
+          setClinics(data)
+        })
+        .catch((err) => {
+        console.log("FAILED TO FETCH CLINICS", err);
+      });
+    }, []);
+
   const fetchAppointments = (clinicId: string) => {
     if (!clinicId) return
     // dont fetch until there is a user id to fetch with NEVERMIND, appointments not attached to users
@@ -215,14 +228,25 @@ function CalendarPage() {
     </div>
     
     <form onSubmit={handleSubmit}>
-      <div>
-        <p>Enter the clinic ID to view appointments: {selectedClinicId}</p>
-        <input 
-          type="text" 
-          value={selectedClinicId} 
-          onChange={handleClinicChange} 
-          placeholder="Ask your clinic for their ID" 
-        />
+      <div> {/* Adapted from: https://react.dev/reference/react-dom/components/select */}
+        <label>
+        Pick a clinic ID or ask your local clinic for theirs:
+        <select
+          value={selectedClinicId}
+          onChange={(e) => setSelectedClinicId(e.target.value)}  
+          >
+          <option value="" disabled>
+            Select a Clinic
+          </option>
+              {clinics.map((clinic) => (
+              <option key={clinic.id} value={clinic.id}>
+                ({clinic.id})
+              </option>
+              ))}
+        </select>
+      </label>
+            <p>Your Selected Clinic ID: {selectedClinicId}</p>
+
       </div>
       <button type="submit">
         Submit</button>
