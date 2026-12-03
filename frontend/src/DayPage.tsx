@@ -126,12 +126,12 @@ function DayPage() {
       credentials: "include",
     })
     const reservations = await res.json();
-      //console.log("RESERVATIONS FETCHED: ", reservations); 
+      console.log("RESERVATIONS FETCHED FOR USER: ", reservations); 
       // loop through each reservation, add the appointment's date and time info to the event array
       setEvents([]) // start with fresh empty array
       const eventsArray: any[] = []
       for (const reservation of reservations) {
-        //console.log("reservation['appointment_id']: ", reservation['appointment_id'])
+        console.log("FOR USER: reservation['appointment_id']: ", reservation['appointment_id'])
         const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
         method: "GET",
         headers: {
@@ -141,7 +141,7 @@ function DayPage() {
         })
           .then((res) => res.json())
           .then((appointment) => {
-            //console.log(appointment);
+            console.log("APPOINTMENT FETCHED FOR USER: ", appointment);
             // set the event array to the appointment data
             const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
             const calendar_event = {
@@ -155,7 +155,7 @@ function DayPage() {
           console.log(err);
         });
       
-      setEvents([eventsArray]); // set the event array to the appointment data
+      setEvents(eventsArray); // set the event array to the appointment data
     };
   }
 
@@ -200,24 +200,22 @@ function DayPage() {
           console.log(err);
         });
       
-      setEvents([eventsArray]); // set the event array to the appointment data
+      setEvents(eventsArray); // set the event array to the appointment data
     };
   }
     
-  // FETCH THE RESERVATIONS FOR THE USER if User signed in
+  // FETCH THE RESERVATIONS FOR EITHER A USER OR A CLINIC
   // get the reservations, credit: https://testdriven.io/blog/flask-spa-auth/
   useEffect( () => {
-    fetchReservationsForUser(currentUser?.user_id ?? '')
+    if (!currentUser?.user_id) return; // return if no userId
+    if (currentUser.role === 'client') {
+      fetchReservationsForUser(currentUser?.user_id ?? '')
+    } else if (currentUser.role === 'clinic') {
+      fetchReservationsForClinic(currentUser?.user_id ?? '')
+    }
   }, 
   [currentUser, isModalVisible]); // run again when there is a current user or when user opens or closes reservation form
       
-  // FETCH THE RESERVATIONS FOR THE CLINIC if Clinic signed in
-  // get the reservations, credit: https://testdriven.io/blog/flask-spa-auth/
-  useEffect( () => {
-    fetchReservationsForClinic(currentUser?.user_id ?? '')
-  }, 
-  [currentUser, isModalVisible]); // run again when there is a current user or when user opens or closes reservation form
-
 
   function handleSubmit(e: React.FormEvent) {
     // Prevent the browser from reloading the page
@@ -237,7 +235,9 @@ function DayPage() {
         </ul>
       </nav>
     
-      {currentUser?.role == 'client' ?(
+    {!currentUser ? (
+      <p>loading user</p> // wait until it loads a user so doesn't get stuck on the "else" condition
+    ) : currentUser?.role == 'client' ? (
       <>
       <div className="relative"> 
         {isModalVisible && (
