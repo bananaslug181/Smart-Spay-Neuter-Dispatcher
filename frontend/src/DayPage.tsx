@@ -294,6 +294,7 @@ function DayPage() {
         eventContent={renderEventContent}
         dateClick={handleDateClick} // TODO can do something with this instead of my way?
         initialView="dayGridMonth"
+        dayHeaders={false}
         headerToolbar={{
           start: 'prev,next title', // used to be: 'add today prev,next title',
           end: 'dayGridMonth,dayGridWeek,listWeek',
@@ -306,7 +307,7 @@ function DayPage() {
       ) : (
       // User is a Clinic
       <>
-    <div style = {{display: 'flex'}}>
+    <div style = {{display: 'flex', width: '100%'}}>
       <div className="relative"> 
         {isModalVisible && (
           <PatientInfoModal 
@@ -330,6 +331,7 @@ function DayPage() {
           // set it to my saved appointment data
           eventContent={renderEventContent}
           initialView="listDay"
+          dayHeaders={false}
           headerToolbar={{
             start: 'prev,next title', // used to be: 'add today prev,next title',
             //end: 'listDay',

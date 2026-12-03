@@ -7,6 +7,13 @@
   color: rgba(0, 0, 0, 0.87);
   background-color: #eaffff;
 }
+#root {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1rem 2rem;
+  box-sizing: border-box;
+}
 a:hover {
   color: #e2f253;
 }
@@ -21,10 +28,7 @@ h1 {
 }
 body {
   margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 200vh;
+  min-height: 100vh;
   min-width: 400px;
 }
 
