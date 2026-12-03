@@ -131,29 +131,32 @@ function DayPage() {
       const eventsArray: any[] = []
       for (const reservation of reservations) {
         console.log("FOR USER: reservation['appointment_id']: ", reservation['appointment_id'])
-        const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        })
-          .then((res) => res.json())
-          .then((appointment) => {
-            console.log("APPOINTMENT FETCHED FOR USER: ", appointment);
-            // set the event array to the appointment data
-            const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
-            const calendar_event = {
-              'title': title,
-              'date': appointment['date'],
-              'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
-            }
-            eventsArray.push(calendar_event)
+        console.log("RESERVATION STATUS: ", reservation['status'])
+        if (reservation['status'] === 'active') { // only get reservations that are active not cancelled or waitlisted
+          const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
           })
-          .catch((err) => {
-          console.log(err);
-        });
-      };
+            .then((res) => res.json())
+            .then((appointment) => {
+              console.log("APPOINTMENT FETCHED FOR USER: ", appointment);
+              // set the event array to the appointment data
+              const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
+              const calendar_event = {
+                'title': title,
+                'date': appointment['date'],
+                'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
+              }
+              eventsArray.push(calendar_event)
+            })
+            .catch((err) => {
+            console.log(err);
+          });
+        };
+    }
     setEvents(eventsArray); // set the event array to the appointment data
   }
 
@@ -175,29 +178,34 @@ function DayPage() {
       const eventsArray: any[] = []
       for (const reservation of reservations) {
         console.log("FOR CLINIC: reservation['appointment_id']: ", reservation['appointment_id'])
-        const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        })
-          .then((res) => res.json())
-          .then((appointment) => {
-            console.log("CLINICS APPOINTMENT: ", appointment);
-            // set the event array to the appointment data
-            const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
-            const calendar_event = {
-              'title': title,
-              'date': appointment['date'],
-              'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
-            }
-            eventsArray.push(calendar_event)
-          })
-          .catch((err) => {
-          console.log(err);
-        });
-      };
+        console.log("RESERVATION STATUS: ", reservation['status'])
+        // only select if the reservation's status is ACTIVE, not waitlisted or cancelled
+        if (reservation['status'] === 'active') {
+          const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
+                  method: "GET",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  credentials: "include",
+                  })
+                    .then((res) => res.json())
+                    .then((appointment) => {
+                      console.log("CLINICS APPOINTMENT: ", appointment);
+                      // set the event array to the appointment data
+                      const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
+                      const calendar_event = {
+                        'title': title,
+                        'date': appointment['date'],
+                        'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
+                      }
+                      eventsArray.push(calendar_event)
+                    })
+                    .catch((err) => {
+                    console.log(err);
+                  });
+                };
+        }
+        
     setEvents(eventsArray); // set the event array to the appointment data
   }
     
