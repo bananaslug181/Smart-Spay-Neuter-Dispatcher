@@ -221,7 +221,7 @@ function CalendarPage() {
           type="text" 
           value={selectedClinicId} 
           onChange={handleClinicChange} 
-          placeholder="Enter the date" 
+          placeholder="Ask your clinic for their ID" 
         />
       </div>
       <button type="submit">

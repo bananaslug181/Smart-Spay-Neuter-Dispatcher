@@ -126,6 +126,7 @@ def authorize():
         new_profile['user_email'] = userinfo['email']
         new_profile['first_name'] = userinfo.get('given_name')
         new_profile['last_name'] = userinfo.get('family_name')
+        new_profile['role'] = session['role'] # TODO CRITICAL: make it so users cant change roles if account exists?
         client.put(new_profile)
     print(client.project)
     print(client.get(client.key(USERS, '105634907246656913667')))
@@ -326,6 +327,17 @@ def get_users():
     for r in results:
         r['id'] = r.key.id
     return results, 200
+
+
+# GET ALL CLINICS
+@app.route('/' + CLINICS, methods=["GET"])
+def get_clinics():
+    query = client.query(kind=USERS)
+    results = list(query.fetch())
+    for r in results:
+        r['id'] = r.key.id
+    return results, 200
+
 
 # EDIT A USER
 @app.route('/' + USERS + '/<int:id>', methods = ['PUT'])

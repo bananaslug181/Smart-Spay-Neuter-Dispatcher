@@ -47,6 +47,18 @@ export const getUser = () => {
   })
 }
 
+// get all clinics, credit: https://testdriven.io/blog/flask-spa-auth/
+export const getClinics = () => {
+  return fetch(`${API_BASE_URL}/clinics`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      //"X-CSRFToken": csrfToken,
+    },
+    credentials: "include",
+  })
+}
+
 //export const getUser = async (userID: string | number): Promise<UserData> => {
   //const response = await fetch(`${API_BASE_URL}/users/${userID}`);
  // const response = await fetch(`${API_BASE_URL}/data`, {
