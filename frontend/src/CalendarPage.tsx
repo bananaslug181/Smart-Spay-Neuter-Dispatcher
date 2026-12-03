@@ -156,7 +156,7 @@ function CalendarPage() {
     if (!clinicId) return
     // dont fetch until there is a user id to fetch with NEVERMIND, appointments not attached to users
     //if (!currentUser?.user_id) return;
-
+    //setEvents([]) // start with fresh empty array TODO do this?
     if (!selectedClinicId) return;
     fetch(`${API_BASE_URL}/appointments/${selectedClinicId}`, {// could put this in dispatcherapi.ts
       method: "GET",

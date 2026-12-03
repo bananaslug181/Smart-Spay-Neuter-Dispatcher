@@ -115,23 +115,24 @@ function DayPage() {
     }, []);
 
  
-  const fetchReservations = (userId: string) => {
+  const fetchReservations = async (userId: string) => {
     if (!userId) return
     // dont fetch until there is a user id to fetch with
-    fetch(`${API_BASE_URL}/users/${userId}/reservations`, {// could put this in dispatcherapi.ts
+    const res = await fetch(`${API_BASE_URL}/users/${userId}/reservations`, {// could put this in dispatcherapi.ts
       method: "GET",
       headers: {
         "Content-Type": "application/json",
       },
       credentials: "include",
     })
-    .then((res) => res.json())
-    .then((reservations) => {
+    const reservations = await res.json();
       //console.log("RESERVATIONS FETCHED: ", reservations); 
       // loop through each reservation, add the appointment's date and time info to the event array
+      setEvents([]) // start with fresh empty array
+      const eventsArray: any[] = []
       for (const reservation of reservations) {
         //console.log("reservation['appointment_id']: ", reservation['appointment_id'])
-        fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
+        const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -148,13 +149,14 @@ function DayPage() {
               'date': appointment['date'],
               'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
             }
-            setEvents([calendar_event]); // set the event array to the appointment data
+            eventsArray.push(calendar_event)
           })
           .catch((err) => {
           console.log(err);
         });
-      }
-    });
+      
+      setEvents([eventsArray]); // set the event array to the appointment data
+    };
   }
     
   // FETCH THE RESERVATIONS
