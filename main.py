@@ -198,6 +198,7 @@ def get_appointment(id):
     return appointment, 200
 
 def decrease_available_appointments(appointment_id):
+    # decreases the slots available for a date's appointment allocated amount
     appointment_key = client.key(APPOINTMENTS, appointment_id)
     appointment = client.get(appointment_key)
     if appointment is None:
@@ -208,6 +209,22 @@ def decrease_available_appointments(appointment_id):
     'time': appointment['time'],
     'total_slots': appointment['total_slots'],
     'slots_available': appointment['slots_available'] - 1
+    })
+    client.put(appointment)
+    return
+
+def increase_available_appointments(appointment_id):
+    # increases the slots available for a date's appointment allocated amount
+    appointment_key = client.key(APPOINTMENTS, appointment_id)
+    appointment = client.get(appointment_key)
+    if appointment is None:
+        return APPOINTMENT_NOT_FOUND, 404
+    appointment.update({
+    'clinic_id': appointment['clinic_id'],
+    'date': appointment['date'],
+    'time': appointment['time'],
+    'total_slots': appointment['total_slots'],
+    'slots_available': appointment['slots_available'] + 1
     })
     client.put(appointment)
     return
@@ -374,7 +391,7 @@ def create_reservation():
     new_reservation['clinic_id'] = appointment['clinic_id']
     client.put(new_reservation)
     new_reservation['id'] = new_reservation.key.id
-    # decrement the available appointment count TODO
+    # decrement the available appointment count
     decrease_available_appointments(int(content['appointment_id'])) 
     return (new_reservation, 201)
 
@@ -444,12 +461,21 @@ def cancel_reservation(id):
     reservation['status'] = 'cancelled'
     client.put(reservation)
 
-    # waitlist logic- if appointment slots are full, trigger the waitlist
-    # if the appointment slots are not full, just increase the available slots
-
     # check if appointment slots are full
-
-    return 200
+    appointment_key = client.key(APPOINTMENTS, int(reservation['appointment_id']))
+    appointment = client.get(appointment_key)
+    if appointment is None:
+        return APPOINTMENT_NOT_FOUND, 404
+    # check if clinic is at max capacity for that day
+    if appointment['slots_available'] < 1:
+        # at max capacity, trigger waitlist logic
+        pass
+    else:
+        # but make sure that the total slots won't be overflown
+        if (appointment['slots_available'] + 1) <= appointment['total_slots']:
+            # if the appointment slots are not full, just increase the available slots
+            increase_available_appointments(int(reservation['appointment_id']))
+    return reservation, 204
 
 # DELETE A RESERVATION
 @app.route('/' + RESERVATIONS + '/<int:id>', methods=["DELETE"])
