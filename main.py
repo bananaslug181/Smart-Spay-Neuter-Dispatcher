@@ -356,6 +356,13 @@ def create_reservation():
     if body_has_content(content, required_content) is False:
         return REQUEST_MISSING_ATTRIBUTE, 400
     # TODO check that patient_details also has content
+
+    # get the appointment to save the appointment ID into the reservation data
+    appointment_key = client.key(APPOINTMENTS, int(content['appointment_id']))
+    appointment = client.get(appointment_key)
+    if appointment is None:
+        return APPOINTMENT_NOT_FOUND, 404
+    
     new_key = client.key(RESERVATIONS)
     new_reservation = datastore.Entity(key=new_key)
     new_reservation.update({
@@ -363,7 +370,7 @@ def create_reservation():
         'appointment_id': content['appointment_id'],
         'patient_details': content['patient_details'],
     })
-    new_reservation['clinic_id'] = content['appointment_id']
+    new_reservation['clinic_id'] = appointment['clinic_id']
     client.put(new_reservation)
     new_reservation['id'] = new_reservation.key.id
     # decrement the available appointment count TODO
