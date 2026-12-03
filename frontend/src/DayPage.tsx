@@ -46,7 +46,7 @@ function DayPage() {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [currentUser, setCurrentUser] = useState<UserSession | null>(null);
   const [events, setEvents] = useState<any[]>([]);
-  const [waitlistArray, setWaitlistArray] = useState<any[]>([]);
+  const [waitlist, setWaitlist] = useState<any[]>([]);
   const [weekends, setWeekends] = useState(true);
   const [selectedReservationId, setselectedReservationId] = useState<string>('')
   const [isAuthenticated, setIsAuthenticated] = useState(true);
@@ -177,35 +177,13 @@ function DayPage() {
       // loop through each reservation, add the appointment's date and time info to the event array
       setEvents([]) // start with fresh empty array
       const eventsArray: any[] = []
+      setWaitlist([]) // start with fresh empty array
+      const waitlistArray: any[] = []
       for (const reservation of reservations) {
         console.log("FOR CLINIC: reservation['appointment_id']: ", reservation['appointment_id'])
         console.log("RESERVATION STATUS: ", reservation['status'])
         // only select if the reservation's status is ACTIVE, not waitlisted or cancelled
         if (reservation['status'] === 'active') {
-          const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
-                  method: "GET",
-                  headers: {
-                    "Content-Type": "application/json",
-                  },
-                  credentials: "include",
-                  })
-                    .then((res) => res.json())
-                    .then((appointment) => {
-                      console.log("CLINICS APPOINTMENT: ", appointment);
-                      // set the event array to the appointment data
-                      const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
-                      const calendar_event = {
-                        'title': title,
-                        'date': appointment['date'],
-                        'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
-                      }
-                      eventsArray.push(calendar_event)
-                    })
-                    .catch((err) => {
-                    console.log(err);
-                  });
-        // collect the waitlisted clients
-        } else if (reservation['status'] === 'waitlist') {
           const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
             method: "GET",
             headers: {
@@ -215,7 +193,31 @@ function DayPage() {
             })
               .then((res) => res.json())
               .then((appointment) => {
-                console.log("CLINICS APPOINTMENT: ", appointment);
+                console.log("ACTIVE ASSOCIATED APPOINTMENT: ", appointment);
+                // set the event array to the appointment data
+                const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
+                const calendar_event = {
+                  'title': title,
+                  'date': appointment['date'],
+                  'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
+                }
+                eventsArray.push(calendar_event)
+              })
+              .catch((err) => {
+              console.log(err);
+            });
+        // collect the waitlisted clients
+        } else if (reservation['status'] === 'waitlisted') {
+          const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+            })
+              .then((res) => res.json())
+              .then((appointment) => {
+                console.log("WAITLISTED ASSOCIATED APPOITMENT: ", appointment);
                 // set the event array to the appointment data
                 const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
                 const calendar_event = {
@@ -229,9 +231,9 @@ function DayPage() {
               console.log(err);
             });
         };
-        }
-        
+      }
     setEvents(eventsArray); // set the event array to the appointment data
+    setWaitlist(waitlistArray) // set waitlistArray to the waitlist appointment /reservation data
   }
     
   // FETCH THE RESERVATIONS FOR EITHER A USER OR A CLINIC
@@ -341,7 +343,7 @@ function DayPage() {
           dayGridPlugin,
           listPlugin,
         ]}
-        events={waitlistArray} 
+        events={waitlist} 
         // set it to my saved appointment data
         eventContent={renderEventContent}
         initialView="listDay"
