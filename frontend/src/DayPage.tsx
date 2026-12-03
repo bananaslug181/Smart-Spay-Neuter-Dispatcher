@@ -46,6 +46,7 @@ function DayPage() {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [currentUser, setCurrentUser] = useState<UserSession | null>(null);
   const [events, setEvents] = useState<any[]>([]);
+  const [waitlistArray, setWaitlistArray] = useState<any[]>([]);
   const [weekends, setWeekends] = useState(true);
   const [selectedReservationId, setselectedReservationId] = useState<string>('')
   const [isAuthenticated, setIsAuthenticated] = useState(true);
@@ -155,7 +156,7 @@ function DayPage() {
             .catch((err) => {
             console.log(err);
           });
-        };
+        } 
     }
     setEvents(eventsArray); // set the event array to the appointment data
   }
@@ -203,7 +204,31 @@ function DayPage() {
                     .catch((err) => {
                     console.log(err);
                   });
-                };
+        // collect the waitlisted clients
+        } else if (reservation['status'] === 'waitlist') {
+          const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+            })
+              .then((res) => res.json())
+              .then((appointment) => {
+                console.log("CLINICS APPOINTMENT: ", appointment);
+                // set the event array to the appointment data
+                const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
+                const calendar_event = {
+                  'title': title,
+                  'date': appointment['date'],
+                  'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
+                }
+                waitlistArray.push(calendar_event)
+              })
+              .catch((err) => {
+              console.log(err);
+            });
+        };
         }
         
     setEvents(eventsArray); // set the event array to the appointment data
@@ -279,6 +304,7 @@ function DayPage() {
       ) : (
       // User is a Clinic
       <>
+    <div style = {{display: 'flex'}}>
       <div className="relative"> 
         {isModalVisible && (
           <PatientInfoModal 
@@ -302,11 +328,31 @@ function DayPage() {
         initialView="listDay"
         headerToolbar={{
           start: 'prev,next title', // used to be: 'add today prev,next title',
-          end: 'listDay',
+          //end: 'listDay',
         }}
-        weekends={weekends}
+        //weekends={weekends}
         eventClick={ handleClickModal } 
       />
+      <FullCalendar
+        // credit: https://fullcalendar.io/docs/react
+        colorScheme='dark'
+        plugins={[
+          themePlugin,
+          dayGridPlugin,
+          listPlugin,
+        ]}
+        events={waitlistArray} 
+        // set it to my saved appointment data
+        eventContent={renderEventContent}
+        initialView="listDay"
+        headerToolbar={{
+          start: 'prev,next title', // used to be: 'add today prev,next title',
+          //end: 'listDay',
+        }}
+        //weekends={weekends}
+        eventClick={ handleClickModal } 
+      />
+    </div>
     </>
     )}
   </>
