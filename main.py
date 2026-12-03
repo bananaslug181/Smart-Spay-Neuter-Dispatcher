@@ -180,6 +180,8 @@ def post_appointment():
         'clinic_id': str(content['clinic_id']),
         'date': content['date'],
         'time': content['time'],
+        'total_cancellations': 0,
+        'filled_cancellations': 0,
         'total_slots': content['total_slots'],
         'slots_available': content['total_slots'] # start slots available with the original total slots
     })
@@ -503,34 +505,52 @@ def list_clinics_reservations(clinic_id):
 # doesn't delete it, just sets its status to deleted
 @app.route('/' + RESERVATIONS + '/cancel/<int:id>', methods=["PUT"])
 def cancel_reservation(id):
-
     reservation_key = client.key(RESERVATIONS, id)
     reservation = client.get(reservation_key)
     if reservation is None:
         return RESERVATION_NOT_FOUND, 404
-
     # if it's just waitlisted, just delete it?
     if reservation['status'] == 'waitlisted':
         delete_reservation(id)
         return reservation, 204
-
     reservation['status'] = 'cancelled'
     client.put(reservation)
-
     # check if appointment slots are full
     appointment_key = client.key(APPOINTMENTS, int(reservation['appointment_id']))
     appointment = client.get(appointment_key)
     if appointment is None:
         return APPOINTMENT_NOT_FOUND, 404
+    # add +1 to the cancellations statistics for that appointment
+    appointment['total_cancellations'] = int(appointment.get('total_cancellations'))
+    appointment['total_cancellations'] += 1
     # check if clinic is at max capacity for that day
     if appointment['slots_available'] < 1:
-        # TODO at max capacity, add first priority waitlist client?
-        pass
+        # at max capacity, add first priority waitlist client
+        # get all reservations for an appointment if the status is waitlisted
+        query = client.query(kind=RESERVATIONS)
+        query.add_filter(filter=PropertyFilter('appointment_id', '=', reservation['appointment_id']))
+        results = list(query.fetch())
+        waitlistedReservations = []
+        # go through the results IF they are "waitlisted" status, add to new array
+        for r in results:
+            if r['status'] == 'waitlisted':
+                r['id'] = r.key.id
+                waitlistedReservations.append(r)
+        # sort the results, highest result wins
+        results.sort(key=lambda r: int(r.get('priority_score') or 0), reverse=True)
+        winner = results[0]
+        # if waitlisted client filled, increase appointment's filled_cancellations
+        appointment['filled_cancellations'] = int(appointment.get('filled_cancellations'))
+        appointment['filled_cancellations'] += 1
+        winner['status'] == 'active'
+
     else:
         # but make sure that the total slots won't be overflown
         if (appointment['slots_available'] + 1) <= appointment['total_slots']:
             # if the appointment slots are not full, just increase the available slots
             increase_available_appointments(int(reservation['appointment_id']))
+    # put the appointmnet back with any updated details
+    client.put(appointment)
     return reservation, 204
 
 

@@ -215,7 +215,7 @@ function CalendarPage() {
       </ul>
     </nav>
   
-    {currentUser?.role == 'client' ?(
+    {currentUser?.role == 'client'?(
     <>
     <div className="relative"> 
       {isModalVisible && (
@@ -284,11 +284,19 @@ function CalendarPage() {
       //weekends={false}
     />
     </>
-    ) : (
-    //<button onClick={() => setWeekends(!weekends)}>
-      //toggle weekends
-    //</button>
+    ) : ( 
+      <>
+    <div className="relative"> 
+    </div>
     <form onSubmit={handleUpload}>
+      {isModalVisible && (
+        <ModalBox 
+          onClose={handleCloseModal}
+          userID={currentUser?.user_id ?? ''}
+          selectedAppointmentId={selectedAppointmentId}
+          />
+        )}
+
       <h1>Allocate Appointment Slots</h1>
       <div>
         <p>Date: (Enter the date in yyyy-mm-dd format (with dashes)): {date}</p>
@@ -346,12 +354,15 @@ function CalendarPage() {
       //    },
       //  }
       //}}
-      //eventClick={handleShowModal} // was handleEventClick
+      eventClick={handleClickModal} // was handleEventClick
       //weekends={false}
     />
     </form>
-    )}
+    
+    </>)}
+    
   </>
   );
+  
 }
 export default CalendarPage;
