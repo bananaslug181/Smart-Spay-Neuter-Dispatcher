@@ -135,7 +135,7 @@ interface ModalProps {
                 <h1>Reservation Details</h1>
                 <div>
                   <p><strong>Clinic ID:</strong> {reservation.clinic_id}</p>
-                  <p><strong>Cat Name:</strong> {reservation.name}</p>
+                  <p><strong>Cat Name:</strong> {reservation.patient_details?.name}</p>
                   <p><strong>Gender:</strong> {reservation.patient_details?.gender}</p>
                   <p><strong>Age:</strong> {reservation.patient_details?.age}</p>
                   <p><strong>Underweight:</strong> {reservation.patient_details?.underweight}</p>

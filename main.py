@@ -363,6 +363,7 @@ def create_reservation():
         'appointment_id': content['appointment_id'],
         'patient_details': content['patient_details'],
     })
+    new_reservation['clinic_id'] = content['appointment_id']
     client.put(new_reservation)
     new_reservation['id'] = new_reservation.key.id
     # decrement the available appointment count TODO
