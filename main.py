@@ -398,11 +398,14 @@ def create_reservation():
         # set status to waitlisted
         new_key = client.key(RESERVATIONS)
         new_reservation = datastore.Entity(key=new_key)
+        # calculate priority score
+        priority_score = calculate_priority_score(content['patient_details'])
         new_reservation.update({
             'user_id': content['user_id'],
             'appointment_id': content['appointment_id'],
             'patient_details': content['patient_details'],
-            'status': 'waitlisted'
+            'status': 'waitlisted',
+            'priority_score': priority_score
         })
     else: 
         new_key = client.key(RESERVATIONS)
@@ -420,6 +423,26 @@ def create_reservation():
     new_reservation['id'] = new_reservation.key.id
     return (new_reservation, 201)
 
+
+def calculate_priority_score(patient_details):
+    gender = patient_details['gender']
+    age = patient_details['age']
+    underweight = patient_details['underweight']
+    long_distance_travel = patient_details['long_distance_travel']
+    distance_from_clinic = patient_details['distance_from_clinic']
+    points = 0
+    if gender == 'female':
+        points += 3
+    if age < 1:
+        points += 2
+    if underweight in ('yes' or 'Yes' or 'y' or 'Y'):
+        points += 2
+    if long_distance_travel in ('yes' or 'Yes' or 'y' or 'Y'):
+        points += 1
+    if distance_from_clinic >= 100:
+        points += 1
+    return points
+    
 # GET A RESERVATION
 @app.route('/' + RESERVATIONS + '/<int:id>', methods=['GET'])
 def get_reservation(id):

@@ -131,7 +131,7 @@ interface ModalProps {
                         type="text" 
                         value={age} 
                         onChange={handleAgeChange} 
-                        placeholder="How old is the cat? Use months/12 format if kitten." 
+                        placeholder="Age (0 if kitten)." 
                         />
                     </div>
                     <div>
