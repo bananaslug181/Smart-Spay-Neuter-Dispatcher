@@ -479,10 +479,17 @@ def list_clinics_reservations(clinic_id):
 # doesn't delete it, just sets its status to deleted
 @app.route('/' + RESERVATIONS + '/cancel/<int:id>', methods=["PUT"])
 def cancel_reservation(id):
+
     reservation_key = client.key(RESERVATIONS, id)
     reservation = client.get(reservation_key)
     if reservation is None:
         return RESERVATION_NOT_FOUND, 404
+
+    # if it's just waitlisted, just delete it?
+    if reservation['status'] == 'waitlisted':
+        delete_reservation(id)
+        return reservation, 204
+
     reservation['status'] = 'cancelled'
     client.put(reservation)
 
@@ -501,6 +508,7 @@ def cancel_reservation(id):
             # if the appointment slots are not full, just increase the available slots
             increase_available_appointments(int(reservation['appointment_id']))
     return reservation, 204
+
 
 # DELETE A RESERVATION
 @app.route('/' + RESERVATIONS + '/<int:id>', methods=["DELETE"])
