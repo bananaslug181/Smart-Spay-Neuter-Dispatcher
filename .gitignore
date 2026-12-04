@@ -228,3 +228,6 @@ yarn-error.log*
 pnpm-debug.log*
 
 .vs/
+
+app.yaml
+app.yaml.bak

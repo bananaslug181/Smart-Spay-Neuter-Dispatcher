@@ -19,3 +19,15 @@ __pycache__/
 /setup.cfg
 .vs/
 env/
+
+.gcloudignore
+.git
+.gitignore
+env/
+venv/
+.venv/
+.env
+__pycache__/
+*.pyc
+node_modules/
+frontend/node_modules/

@@ -14,6 +14,7 @@ from flask import session
 from flask import g
 from datetime import datetime, timedelta
 from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_from_directory
 
 # constants to help with debugging in case misspell, it doesn't give route error
 APPOINTMENTS = 'appointments'
@@ -26,8 +27,8 @@ RESERVATION_NOT_FOUND = {"Error": "No reservation with this reservation_id exist
 CLINICS = 'clinics'
 
 
-app = Flask(__name__)
-# load the key and ID from the enviornment
+app = Flask(__name__, static_folder="frontend/dist", static_url_path="")
+
 load_dotenv()
 client_id = os.getenv("CLIENT_ID")
 secret_key = os.getenv("CLIENT_SECRET")
@@ -55,7 +56,7 @@ oauth.register(
 
 @app.route("/")
 def index():
-    return "Please navigate to /login to use this API"
+    return send_from_directory(app.static_folder, "index.html")
 
 # credit: https://www.itflashcards.com/cheatsheets/flask/
 @app.before_request
@@ -575,6 +576,10 @@ def body_has_content(content, required_content):
         if attribute not in content:
             return False
     return True
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return send_from_directory("frontend/dist", "index.html")
 
 if __name__ == "__main__":
     # only for local running
