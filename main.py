@@ -74,7 +74,7 @@ app.config.update(
 
 ####################################### OAUTH #####################################################
 # credit: https://docs.authlib.org/en/stable/oauth2/client/web/flask.html
-@app.route('/login')
+@app.route('/api/login')
 def login():
     role = request.args.get('role')
     session['role'] = role

@@ -4,7 +4,7 @@ const API_BASE_URL = (import.meta as ImportMeta & { readonly env: { readonly VIT
 function LoginPage() {
 
     const handleLoginRedirect = (role: 'client' | 'clinic') => {
-         window.location.href = `${API_BASE_URL}/login?role=${role}`;
+         window.location.href = `${API_BASE_URL}/api/login?role=${role}`;
     };
 
     // direct the user to the login route on backend when clicked?
