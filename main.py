@@ -516,7 +516,6 @@ def cancel_reservation(id):
         return reservation, 204
     reservation['status'] = 'cancelled'
     client.put(reservation)
-    # check if appointment slots are full
     appointment_key = client.key(APPOINTMENTS, int(reservation['appointment_id']))
     appointment = client.get(appointment_key)
     if appointment is None:
@@ -537,16 +536,21 @@ def cancel_reservation(id):
             if r['status'] == 'waitlisted':
                 r['id'] = r.key.id
                 waitlistedReservations.append(r)
-        # sort the results, highest result wins
-        waitlistedReservations.sort(key=lambda r: int(r.get('priority_score') or 0), reverse=True)
-        winner = results[0]
-        # if waitlisted client filled, increase appointment's filled_cancellations
-        appointment['filled_cancellations'] = int(appointment.get('filled_cancellations'))
-        appointment['filled_cancellations'] += 1
-        winner['status'] = 'active'
-         # put the winning reservation back with any updated details
-        client.put(winner)
-
+        # if the waitlist is empty:
+        if waitlistedReservations is None:
+            # just increase the available appointment slots
+            appointment['slots_available'] += 1
+        # if there was someone on the waitlist:
+        else:
+            # sort the results, highest result wins
+            waitlistedReservations.sort(key=lambda r: int(r.get('priority_score') or 0), reverse=True)
+            winner = results[0]
+            # if waitlisted client filled, increase appointment's filled_cancellations. DO NOT increase available appointments
+            #appointment['filled_cancellations'] = int(appointment.get('filled_cancellations'))
+            appointment['filled_cancellations'] += 1
+            winner['status'] = 'active'
+            # put the winning reservation back with any updated details
+            client.put(winner)
     else:
         # but make sure that the total slots won't be overflown
         if (appointment['slots_available'] + 1) <= appointment['total_slots']:
