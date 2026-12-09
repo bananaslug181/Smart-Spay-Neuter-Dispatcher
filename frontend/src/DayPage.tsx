@@ -3,7 +3,7 @@
 //import { editAppointment } from './services/dispatcherAPI'
 import { addAppointment, addReservation } from './services/dispatcherAPI'
 import {getAppointment} from './services/dispatcherAPI'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AppointmentData, ReservationData } from './types/dispatcher'
 import { UserSession, UserData } from './types/dispatcher'
@@ -51,6 +51,7 @@ function DayPage() {
   const [selectedReservationId, setselectedReservationId] = useState<string>('')
   const [isAuthenticated, setIsAuthenticated] = useState(true);
   const [selectedClinicId, setSelectedClinicId] = useState<string>('')
+  const waitlistCalendarRef = useRef<FullCalendar | null>(null);
 
   // reference: https://www.geeksforgeeks.org/typescript/how-to-get-value-of-input-in-typescript/ 
   // HANDLE APPOINTMENT DATA CHANGES
@@ -69,6 +70,15 @@ function DayPage() {
       <i>{eventInfo.event.title}</i>
     </>
   );
+
+  // https://fullcalendar.io/docs/react 
+  const handleDateSet = (info: {start: Date}) => {
+    const calendarApi  = waitlistCalendarRef.current?.getApi();
+    if (calendarApi ) {
+      calendarApi.gotoDate(info.start);
+    }
+  }
+
 
   // RESERVATION MODAL SCHEDULE POPUP
   // credit: https://dev.to/theedgebreaker/creating-a-simple-modal-component-in-react-with-typescript-for-beginners-42ac 
@@ -317,7 +327,7 @@ function DayPage() {
             />
           )}
       </div>
-      <div>
+      <div style={{ flex: 1, minWidth: 0 }}>
         <h3>Scheduled Patients</h3>
         <FullCalendar
           // credit: https://fullcalendar.io/docs/react
@@ -332,6 +342,7 @@ function DayPage() {
           eventContent={renderEventContent}
           initialView="listDay"
           dayHeaders={false}
+          datesSet={handleDateSet}
           headerToolbar={{
             start: 'prev,next title', // used to be: 'add today prev,next title',
             //end: 'listDay',
@@ -340,9 +351,10 @@ function DayPage() {
           eventClick={ handleClickModal } 
         />
       </div>
-      <div>
+      <div style={{ flex: 1, minWidth: 0 }}>
         <h3>Patients on Waitlist</h3>
         <FullCalendar
+          ref={waitlistCalendarRef}
           // credit: https://fullcalendar.io/docs/react
           colorScheme='dark'
           plugins={[
@@ -355,7 +367,7 @@ function DayPage() {
           eventContent={renderEventContent}
           initialView="listDay"
           headerToolbar={{
-            start: 'prev,next title', // used to be: 'add today prev,next title',
+            start: 'title', // used to be: 'add today prev,next title',
             //end: 'listDay',
           }}
           //weekends={weekends}
@@ -363,10 +375,10 @@ function DayPage() {
         />
       </div>
       </div>
-      {/*
+      
       <h2>Statistics:</h2>
       <h3>Total Cancellations: feature coming soon</h3>
-      <h3>Total Filled Cancellations: feature coming soon</h3>  */}
+      <h3>Total Filled Cancellations: feature coming soon</h3>
       </>
     )}
   </>
