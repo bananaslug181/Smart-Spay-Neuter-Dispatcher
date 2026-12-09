@@ -538,12 +538,14 @@ def cancel_reservation(id):
                 r['id'] = r.key.id
                 waitlistedReservations.append(r)
         # sort the results, highest result wins
-        results.sort(key=lambda r: int(r.get('priority_score') or 0), reverse=True)
+        waitlistedReservations.sort(key=lambda r: int(r.get('priority_score') or 0), reverse=True)
         winner = results[0]
         # if waitlisted client filled, increase appointment's filled_cancellations
         appointment['filled_cancellations'] = int(appointment.get('filled_cancellations'))
         appointment['filled_cancellations'] += 1
-        winner['status'] == 'active'
+        winner['status'] = 'active'
+         # put the winning reservation back with any updated details
+        client.put(winner)
 
     else:
         # but make sure that the total slots won't be overflown

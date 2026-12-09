@@ -1,6 +1,6 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import CalendarView from './CalendarPage'
 import ProfileView from './ProfilePage'
 import DayView from './DayPage'
@@ -15,6 +15,7 @@ createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route path="/myreservations" element={<DayView />} // should rename the page to "MyReservationsView"
          />
+        <Route path="/" element={<Navigate to="/login" replace/>} />
         <Route path="/profile" element={<ProfileView />} />
         <Route path="/appointments" element={<CalendarView />} />
         <Route path="/login" element={<LoginView />} />
