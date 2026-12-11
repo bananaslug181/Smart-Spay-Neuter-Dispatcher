@@ -18,7 +18,7 @@ export const addUser = async (user: UserData): Promise<UserData> => {
     const error = await response.json().catch(() => ({ detail: 'Failed to save user' }));
     throw new Error(error.detail || `Error: ${response.statusText}`);
   }
-  console.log("USER ID: " + user['id'])
+  //console.log("USER ID: " + user['id'])
   return response.json(); // return the data
 };
 

@@ -245,7 +245,9 @@ def get_all_appointments(id):
         events.append({ # TODO: just send the data as results? No need for event array?
             'id': r['id'],
             "title": f"{r.get('slots_available', 0)}/{r.get('total_slots', 0)} slots available,\nTime: {r.get('time')}", # display like x/y slots available
-            "date": r['date']
+            "date": r['date'],
+            'filled_cancellations': r['filled_cancellations'],
+            'total_cancellations': r['total_cancellations']
         })
     return events, 200
 

@@ -5,6 +5,8 @@ export interface AppointmentData {
   time: string;
   total_slots: number;
   slots_available: number;
+  total_cancellations: number;
+  filled_cancellations: number;
 }
 
 

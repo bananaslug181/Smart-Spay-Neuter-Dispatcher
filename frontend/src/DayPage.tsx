@@ -52,6 +52,8 @@ function DayPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(true);
   const [selectedClinicId, setSelectedClinicId] = useState<string>('')
   const waitlistCalendarRef = useRef<FullCalendar | null>(null);
+  const [appointmentData, setAppointmentData] = useState<AppointmentData[]>([])
+  const [currentDate, setCurrentDate] = useState<string>('')
 
   // reference: https://www.geeksforgeeks.org/typescript/how-to-get-value-of-input-in-typescript/ 
   // HANDLE APPOINTMENT DATA CHANGES
@@ -71,14 +73,32 @@ function DayPage() {
     </>
   );
 
+  const fetchAppointmentData = async (clinicId: string) => {
+      const allAppointments: any[] = []      
+      if (clinicId) { 
+        const res = await fetch(`${API_BASE_URL}/appointments/${clinicId}`, {// put this in dispatcherapi.ts
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        })
+          .then((res) => res.json())
+          // add the new appointments list to the global value
+          setAppointmentData(res);
+      }
+  }
+
   // https://fullcalendar.io/docs/react 
-  const handleDateSet = (info: {start: Date}) => {
+  const handleDateSet = (info: {start: Date; startStr: string}) => {
     const calendarApi  = waitlistCalendarRef.current?.getApi();
     if (calendarApi ) {
       calendarApi.gotoDate(info.start);
     }
+    // set the date globally so the appointment for that date can be gathered
+    setCurrentDate(info.startStr.split('T')[0]);
+    console.log("Today's date: ", info.startStr.split('T')[0])
   }
-
 
   // RESERVATION MODAL SCHEDULE POPUP
   // credit: https://dev.to/theedgebreaker/creating-a-simple-modal-component-in-react-with-typescript-for-beginners-42ac 
@@ -136,13 +156,13 @@ function DayPage() {
       credentials: "include",
     })
     const reservations = await res.json();
-      console.log("RESERVATIONS FETCHED FOR USER: ", reservations); 
-      // loop through each reservation, add the appointment's date and time info to the event array
+      //console.log("RESERVATIONS FETCHED FOR USER: ", reservations); 
+      // loop through each reservation, add the appointment's date and time and statistics info to the event array
       setEvents([]) // start with fresh empty array
       const eventsArray: any[] = []
       for (const reservation of reservations) {
-        console.log("FOR USER: reservation['appointment_id']: ", reservation['appointment_id'])
-        console.log("RESERVATION STATUS: ", reservation['status'])
+        //console.log("FOR USER: reservation['appointment_id']: ", reservation['appointment_id'])
+        //console.log("RESERVATION STATUS: ", reservation['status'])
         if (reservation['status'] === 'active') { // only get reservations that are active not cancelled or waitlisted
           const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
           method: "GET",
@@ -153,12 +173,13 @@ function DayPage() {
           })
             .then((res) => res.json())
             .then((appointment) => {
-              console.log("APPOINTMENT FETCHED FOR USER: ", appointment);
+              //console.log("APPOINTMENT FETCHED FOR USER: ", appointment);
               // set the event array to the appointment data
               const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
               const calendar_event = {
                 'title': title,
                 'date': appointment['date'],
+                'appointment_info': appointment, // set the appointment data so the statistics can be accessed
                 'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
               }
               eventsArray.push(calendar_event)
@@ -183,15 +204,15 @@ function DayPage() {
       credentials: "include",
     })
     const reservations = await res.json();
-      console.log("RESERVATIONS FETCHED FOR CLINIC: ", reservations); 
+      //console.log("RESERVATIONS FETCHED FOR CLINIC: ", reservations); 
       // loop through each reservation, add the appointment's date and time info to the event array
       setEvents([]) // start with fresh empty array
       const eventsArray: any[] = []
       setWaitlist([]) // start with fresh empty array
       const waitlistArray: any[] = []
       for (const reservation of reservations) {
-        console.log("FOR CLINIC: reservation['appointment_id']: ", reservation['appointment_id'])
-        console.log("RESERVATION STATUS: ", reservation['status'])
+        //console.log("FOR CLINIC: reservation['appointment_id']: ", reservation['appointment_id'])
+        //console.log("RESERVATION STATUS: ", reservation['status'])
         // only select if the reservation's status is ACTIVE, not waitlisted or cancelled
         if (reservation['status'] === 'active') {
           const res = await fetch(`${API_BASE_URL}/appointment/${reservation['appointment_id']}`, {// could put this in dispatcherapi.ts
@@ -203,15 +224,19 @@ function DayPage() {
             })
               .then((res) => res.json())
               .then((appointment) => {
-                console.log("ACTIVE ASSOCIATED APPOINTMENT: ", appointment);
+                //console.log("ACTIVE ASSOCIATED APPOINTMENT: ", appointment);
                 // set the event array to the appointment data
                 const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name']
                 const calendar_event = {
                   'title': title,
-                  'date': appointment['date'],
+                  'appointment_info': appointment, // set the appointment data so the statistics can be accessed
+                  'date': appointment['date'], // set the reservation data, so cancellations/waitlist data can be accessed
                   'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
                 }
                 eventsArray.push(calendar_event)
+                // set the appointment data 
+                //setAppointmentData(appointment)
+                //console.log("APPOINTMENT DATA SET:", appointment)
               })
               .catch((err) => {
               console.log(err);
@@ -227,13 +252,14 @@ function DayPage() {
             })
               .then((res) => res.json())
               .then((appointment) => {
-                console.log("WAITLISTED ASSOCIATED APPOITMENT: ", appointment);
+                //console.log("WAITLISTED ASSOCIATED APPOITMENT: ", appointment);
                 // set the event array to the appointment data
                 const title = "Check in: " + appointment['time'] + ", Patient: " + reservation['patient_details']['name'] + ", Priority Score: " + reservation['priority_score']
                 const calendar_event = {
                   'title': title,
                   'date': appointment['date'],
-                  'id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
+                  'appointment_info': appointment, // set the appointment data so the statistics can be accessed
+                  'reservation_id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
                 }
                 waitlistArray.push(calendar_event)
               })
@@ -246,7 +272,7 @@ function DayPage() {
     setWaitlist(waitlistArray) // set waitlistArray to the waitlist appointment /reservation data
   }
     
-  // FETCH THE RESERVATIONS FOR EITHER A USER OR A CLINIC
+  // FETCH THE RESERVATIONS FOR EITHER A USER OR A CLINIC, WHICH IS USED TO LOAD DATES INTO THE EVENTS ARRAY USED BY CALENDAR
   // get the reservations, credit: https://testdriven.io/blog/flask-spa-auth/
   useEffect( () => {
     if (!currentUser?.user_id) return; // return if no userId
@@ -254,8 +280,9 @@ function DayPage() {
       fetchReservationsForUser(currentUser?.user_id ?? '')
     } else if (currentUser.role === 'clinic') {
       fetchReservationsForClinic(currentUser?.user_id ?? '')
+      fetchAppointmentData(currentUser?.user_id ?? '')
     }
-  }, 
+  },
   [currentUser, isModalVisible]); // run again when there is a current user or when user opens or closes reservation form
       
 
@@ -264,6 +291,10 @@ function DayPage() {
     //e.preventDefault();
     //fetchReservations(currentUser?.user_id);
   }
+
+  // get todays appointment using the current date global value
+  const todaysAppointment = appointmentData.find((a) => a.date === currentDate)
+  console.log("TODAYS APPOINTMENT: ", todaysAppointment)
 
   return (
       // references: https://www.w3schools.com/css/css_navbar.asp
@@ -299,8 +330,8 @@ function DayPage() {
           dayGridPlugin,
           listPlugin,
         ]}
-        events={events} 
-        // set it to my saved appointment data
+        events={events}
+        // set it to saved appointment data
         eventContent={renderEventContent}
         dateClick={handleDateClick} // TODO can do something with this instead of my way?
         initialView="dayGridMonth"
@@ -375,10 +406,9 @@ function DayPage() {
         />
       </div>
       </div>
-      
       <h2>Statistics:</h2>
-      <h3>Total Cancellations: feature coming soon</h3>
-      <h3>Total Filled Cancellations: feature coming soon</h3>
+      <h3>Total Cancellations: {todaysAppointment?.total_cancellations ?? 0}</h3>
+      <h3>Total Filled Cancellations: {todaysAppointment?.filled_cancellations ?? 0}</h3>
       </>
     )}
   </>
