@@ -2,7 +2,7 @@
 import { addAppointment, addReservation, getClinics } from './services/dispatcherAPI'
 import {getAppointment} from './services/dispatcherAPI'
 import { useState, useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, Navigate } from 'react-router-dom'
 import { AppointmentData, ReservationData } from './types/dispatcher'
 import { UserSession, UserData } from './types/dispatcher'
 import FullCalendar from "@fullcalendar/react";
@@ -131,26 +131,27 @@ function CalendarPage() {
       })
       .then((res) => res.json())
       .then((data: UserData) => {
-        console.log(data);
+        //console.log(data);
         if (data.user_id) {
-        setCurrentUser({
-          login: true,
-          user_id: data.user_id,
-          role: data.role
-        });
-        // if the user is a clinic, set them as the selectedClinicId
-        if (data.role === 'clinic') {
-          setSelectedClinicId(data.user_id);
-          fetchAppointments(data.user_id) // load in the calendar event data
-        }
-        
+          setCurrentUser({
+            login: true,
+            user_id: data.user_id,
+            role: data.role
+          });
+          setIsAuthenticated(true);
+          // if the user is a clinic, set them as the selectedClinicId
+          if (data.role === 'clinic') {
+            setSelectedClinicId(data.user_id);
+            fetchAppointments(data.user_id) // load in the calendar event data
+          }
         } else {
-          setIsAuthenticated(false); // TODO should be ()?
+          setIsAuthenticated(false);
           //csrf();
         }
       })
       .catch((err) => {
         console.log("FAILED TO FETCH SESSION", err);
+        setIsAuthenticated(false); 
       });
     }, []);
 
@@ -203,6 +204,10 @@ function CalendarPage() {
     fetchAppointments(selectedClinicId);
   }
 
+  // log in user if not already logged in
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;  
+  }
 
   return (
     // references: https://www.w3schools.com/css/css_navbar.asp
@@ -285,7 +290,7 @@ function CalendarPage() {
       //weekends={false}
     />
     </>
-    ) : ( 
+    ) :currentUser?.role == 'clinic' ?  ( 
       <>
     <div className="relative"> 
     </div>
@@ -349,8 +354,7 @@ function CalendarPage() {
     />
     </form>
     
-    </>)}
-    
+    </>) : null}
   </>
   );
   

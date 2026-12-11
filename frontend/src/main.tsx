@@ -15,7 +15,7 @@ createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route path="/myreservations" element={<DayView />} // should rename the page to "MyReservationsView"
          />
-        <Route path="/" element={<Navigate to="/login" replace/>} />
+        <Route path="/" element={<Navigate to="/myreservations" replace/>} />
         <Route path="/profile" element={<ProfileView />} />
         <Route path="/appointments" element={<CalendarView />} />
         <Route path="/login" element={<LoginView />} />

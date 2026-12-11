@@ -4,7 +4,7 @@
 import { addAppointment, addReservation } from './services/dispatcherAPI'
 import {getAppointment} from './services/dispatcherAPI'
 import { useState, useEffect, useRef } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, Navigate } from 'react-router-dom'
 import { AppointmentData, ReservationData } from './types/dispatcher'
 import { UserSession, UserData } from './types/dispatcher'
 import FullCalendar from "@fullcalendar/react";
@@ -129,18 +129,21 @@ function DayPage() {
           user_id: data.user_id,
           role: data.role
         });
+        setIsAuthenticated(true);
+
         // if the user is a clinic, set them as the selectedClinicId
         if (data.role === 'clinic') {
           setSelectedClinicId(data.user_id);
         }
         
         } else {
-          setIsAuthenticated(false); // TODO should be ()?
+          setIsAuthenticated(false);
           //csrf();
         }
       })
       .catch((err) => {
         console.log("FAILED TO FETCH SESSION", err);
+        setIsAuthenticated(false);
       });
     }, []);
 
@@ -294,8 +297,13 @@ function DayPage() {
 
   // get todays appointment using the current date global value
   const todaysAppointment = appointmentData.find((a) => a.date === currentDate)
-  console.log("TODAYS APPOINTMENT: ", todaysAppointment)
+  //console.log("TODAYS APPOINTMENT: ", todaysAppointment)
 
+  // if no user is logged in, redirect to the login page
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;  
+  }
+  
   return (
       // references: https://www.w3schools.com/css/css_navbar.asp
       // https://dev.to/theedgebreaker/creating-a-simple-modal-component-in-react-with-typescript-for-beginners-42ac
@@ -345,7 +353,7 @@ function DayPage() {
         } 
       />
         </>
-      ) : (
+      ) :currentUser.role == 'clinic' ? (
       // User is a Clinic
       <>
     <div style = {{display: 'flex', width: '100%'}}>
@@ -409,8 +417,9 @@ function DayPage() {
       <h2>Today's Statistics:</h2>
       <h3>Total Cancellations: {todaysAppointment?.total_cancellations ?? 0}</h3>
       <h3>Filled Cancellations: {todaysAppointment?.filled_cancellations ?? 0}</h3>
+      <h3>Current Cats on Waitlist: {todaysAppointment?.total_waitlisted ?? 0}</h3>
       </>
-    )}
+    ) : null}
   </>
   );
 }

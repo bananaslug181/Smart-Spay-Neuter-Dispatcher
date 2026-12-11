@@ -10,6 +10,7 @@ from authlib.integrations.flask_client import OAuth
 from flask import url_for, redirect
 import os # for using env stuff
 from dotenv import load_dotenv # enviornment stuff
+from functools import wraps # for wrapper
 from flask import session
 from flask import g
 from datetime import datetime, timedelta
@@ -81,9 +82,18 @@ def login():
     redirect_uri = url_for('authorize', _external=True)
     return oauth.google.authorize_redirect(redirect_uri)
 
+# credit: https://www.geeksforgeeks.org/python/decorators-in-python/ 
+def login_required(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if not session.get('user_id'):
+            return jsonify({"Error": "Unauthorized"}), 401
+        return func(*args, **kwargs)
+    return wrapper
+
 # credit: https://testdriven.io/blog/flask-spa-auth/ 
 @app.route("/api/data", methods=["GET"])
-#@login_required
+@login_required
 def user_data():
     user_id = session.get('user_id')
     if user_id:
@@ -95,7 +105,7 @@ def user_data():
             'role': session.get('role')
             })
     else:
-        return redirect(FRONTEND_URL + '/login') # no user, log in instead?
+        return jsonify({'logged_in': False}), 401
 
 # credit: https://testdriven.io/blog/flask-spa-auth/ 
 @app.route("/api/getsession")
@@ -168,6 +178,7 @@ def logged_out():
 
 # CREATE AN APPOINTMENT
 @app.route('/' + APPOINTMENTS, methods=["POST"])
+@login_required
 def post_appointment():
     content = request.get_json()
     required_content=['clinic_id', 'date', 'time', 'total_slots']
@@ -194,6 +205,7 @@ def post_appointment():
 
 # GET AN APPOINTMENT
 @app.route('/' + 'appointment' + '/<int:id>', methods=["GET"])
+@login_required
 def get_appointment(id):
     appointment_key = client.key(APPOINTMENTS, id)
     appointment = client.get(appointment_key)
@@ -204,6 +216,7 @@ def get_appointment(id):
 
 # GET ALL APPOINTMENTS FOR A CLINIC ID
 @app.route('/' + APPOINTMENTS + '/<string:id>', methods=['GET'])
+@login_required
 def get_all_appointments(id):
     query = client.query(kind=APPOINTMENTS)
     query.add_filter(filter=PropertyFilter("clinic_id", "=", id))
@@ -224,6 +237,7 @@ def get_all_appointments(id):
 
 # EDIT AN APPOINTMENT
 @app.route('/' + APPOINTMENTS + '/<int:id>', methods=['PUT'])
+@login_required
 def put_appointment(id):    
     content = request.get_json()
     appointment_key = client.key(APPOINTMENTS, id)
@@ -250,6 +264,7 @@ def put_appointment(id):
 
 # DELETE AN APPOINTMENT
 @app.route('/' + APPOINTMENTS + '/<int:id>', methods=['DELETE'])
+@login_required
 def delete_appointment(id):
     appointment_key = client.key(APPOINTMENTS, id)
     appointment = client.get(appointment_key)
@@ -262,6 +277,7 @@ def delete_appointment(id):
 ############################### USERS ################################################
 # CREATE A USER
 @app.route('/' + USERS, methods=["POST"])
+@login_required
 def create_user():
     content = request.get_json()
     required_content = ['first_name', 'last_name', 'email', 'phone', 'address', 'role']
@@ -285,6 +301,7 @@ def create_user():
 
 # GET A USER
 @app.route('/' + USERS + '/<int:id>', methods=["GET"])
+@login_required
 def get_user(id):
     user_key = client.key(USERS, id)
     users = client.get(user_key)
@@ -296,6 +313,7 @@ def get_user(id):
 
 # GET ALL USERS
 @app.route('/' + USERS, methods=["GET"])
+@login_required
 def get_users():
     query = client.query(kind=USERS)
     results = list(query.fetch())
@@ -306,6 +324,7 @@ def get_users():
 
 # GET ALL CLINICS
 @app.route('/' + CLINICS, methods=["GET"])
+@login_required
 def get_clinics():
     query = client.query(kind=USERS)
     query.add_filter(filter=PropertyFilter('role', '=', 'clinic'))
@@ -317,6 +336,7 @@ def get_clinics():
 
 # EDIT A USER
 @app.route('/' + USERS + '/<int:id>', methods = ['PUT'])
+@login_required
 def put_user(id):
     content = request.get_json()
     required_content = ['first_name', 'last_name', 'email', 'phone', 'address']
@@ -342,6 +362,7 @@ def put_user(id):
 
 # DELETE A USER
 @app.route('/' + USERS + '/<int:id>', methods = ['DELETE'])
+@login_required
 def delete_user(id):
     user_key = client.key(USERS, id)
     user = client.get(user_key)
@@ -354,6 +375,7 @@ def delete_user(id):
 ############################### RESERVATIONS ########################################
 # Create a Reservation
 @app.route('/' + RESERVATIONS, methods = ["POST"])
+@login_required
 def create_reservation():
     content = request.get_json()
     required_content = ['user_id', 'appointment_id', 'patient_details']
@@ -423,6 +445,7 @@ def calculate_priority_score(patient_details):
     
 # GET A RESERVATION
 @app.route('/' + RESERVATIONS + '/<int:id>', methods=['GET'])
+@login_required
 def get_reservation(id):
     reservation_key = client.key(RESERVATIONS, id)
     reservation = client.get(reservation_key)
@@ -433,6 +456,7 @@ def get_reservation(id):
 
 # EDIT A RESERVATION
 @app.route('/' + RESERVATIONS, methods = ["PUT"])
+@login_required
 def put_reservation():
     content = request.get_json()
     required_content = ['user_id', 'clinic_id', 'appointment_id', 'patient_details', 'date', 'time']
@@ -458,6 +482,7 @@ def put_reservation():
 
 # LIST A USER'S RESERVATIONS
 @app.route('/' + USERS + '/<string:user_id>/' + RESERVATIONS, methods=['GET'])
+@login_required
 def list_users_reservations(user_id):
     query = client.query(kind=RESERVATIONS)
     query.add_filter(filter=PropertyFilter('user_id', '=', user_id))
@@ -468,6 +493,7 @@ def list_users_reservations(user_id):
 
 # LIST A CLINIC'S RESERVATIONS
 @app.route('/' + CLINICS + '/<string:clinic_id>/' + RESERVATIONS, methods=['GET'])
+@login_required
 def list_clinics_reservations(clinic_id):
     query = client.query(kind=RESERVATIONS)
     query.add_filter('clinic_id', '=', clinic_id)
@@ -480,6 +506,7 @@ def list_clinics_reservations(clinic_id):
 # CANCEL A RESERVATION
 # doesn't delete it, just sets its status to deleted
 @app.route('/' + RESERVATIONS + '/cancel/<int:id>', methods=["PUT"])
+@login_required
 def cancel_reservation(id):
     reservation_key = client.key(RESERVATIONS, id)
     reservation = client.get(reservation_key)
@@ -544,6 +571,7 @@ def cancel_reservation(id):
 
 # DELETE A RESERVATION
 @app.route('/' + RESERVATIONS + '/<int:id>', methods=["DELETE"])
+@login_required
 def delete_reservation(id):
     reservation_key = client.key(RESERVATIONS, id)
     reservation = datastore.Entity(key=reservation_key)

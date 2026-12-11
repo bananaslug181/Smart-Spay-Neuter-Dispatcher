@@ -7,6 +7,7 @@ export interface AppointmentData {
   slots_available: number;
   total_cancellations: number;
   filled_cancellations: number;
+  total_waitlisted: number;
 }
 
 
