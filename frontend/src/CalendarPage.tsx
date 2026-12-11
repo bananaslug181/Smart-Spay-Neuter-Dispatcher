@@ -82,7 +82,9 @@ function CalendarPage() {
       date: date,
       time: time,
       total_slots: total_slots,
-      slots_available: slots_available
+      slots_available: slots_available,
+      total_cancellations: 0,
+      filled_cancellations: 0
       }
       try {
         // send the to the backend
@@ -152,7 +154,6 @@ function CalendarPage() {
       });
     }, []);
 
- 
     // pre-populate the clinic menu drop down
     useEffect(() => {
       getClinics()

@@ -406,9 +406,9 @@ function DayPage() {
         />
       </div>
       </div>
-      <h2>Statistics:</h2>
+      <h2>Today's Statistics:</h2>
       <h3>Total Cancellations: {todaysAppointment?.total_cancellations ?? 0}</h3>
-      <h3>Total Filled Cancellations: {todaysAppointment?.filled_cancellations ?? 0}</h3>
+      <h3>Filled Cancellations: {todaysAppointment?.filled_cancellations ?? 0}</h3>
       </>
     )}
   </>
