@@ -136,7 +136,10 @@ function CalendarPage() {
           setCurrentUser({
             login: true,
             user_id: data.user_id,
-            role: data.role
+            role: data.role,
+            first_name: data.first_name,
+            last_name: data.last_name,
+            user_email: data.user_email,
           });
           setIsAuthenticated(true);
           // if the user is a clinic, set them as the selectedClinicId
@@ -227,7 +230,7 @@ function CalendarPage() {
       {isModalVisible && (
         <ModalBox 
           onClose={handleCloseModal}
-          userID={currentUser.user_id ?? ''}
+          currentUser={currentUser}
           selectedAppointmentId={selectedAppointmentId}
           />
         )}
@@ -297,7 +300,7 @@ function CalendarPage() {
     {isModalVisible && (
         <ModalBox 
           onClose={handleCloseModal}
-          userID={currentUser?.user_id ?? ''}
+          currentUser={currentUser}
           selectedAppointmentId={selectedAppointmentId}
           />
         )}

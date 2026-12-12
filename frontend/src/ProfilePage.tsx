@@ -40,7 +40,7 @@ function ProfilePage() {
           login: true,
           first_name: data.first_name,
           last_name: data.last_name,
-          email: data.email,
+          email: data.user_email,
           role: data.role
         });
         setIsAuthenticated(true);
@@ -112,6 +112,9 @@ function ProfilePage() {
       </div>
       <div>
         <p>Last Name: {currentUser?.last_name}</p>
+      </div>
+      <div>
+        <p>User Email: {currentUser?.user_email}</p>
       </div>
     </form>
 

@@ -127,7 +127,10 @@ function DayPage() {
         setCurrentUser({
           login: true,
           user_id: data.user_id,
-          role: data.role
+          role: data.role,
+          first_name: data.first_name,
+          last_name: data.last_name,
+          user_email: data.user_email,
         });
         setIsAuthenticated(true);
 
@@ -262,7 +265,7 @@ function DayPage() {
                   'title': title,
                   'date': appointment['date'],
                   'appointment_info': appointment, // set the appointment data so the statistics can be accessed
-                  'reservation_id': reservation['id'] // set the reservation ID so that way it can be called when clicked on
+                  'id': reservation['id'] // FullCalendar event ID is read by the shared click handler
                 }
                 waitlistArray.push(calendar_event)
               })

@@ -15,7 +15,7 @@ export interface UserSession {
   login: boolean;
   first_name?: string;
   last_name?: string;
-  email?: string;
+  user_email?: string;
   user_id?: string;
   role?: string;
 }
@@ -24,7 +24,7 @@ export interface UserData {
   login: boolean;
   first_name?: string;
   last_name?: string;
-  email?: string;
+  user_email?: string;
   user_id?: string;
   role?: string;
 }
@@ -36,6 +36,9 @@ export interface ReservationData {
   appointment_id: string;
   patient_details: PatientDetails;
   status?: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
 }
 
 export interface PatientDetails {

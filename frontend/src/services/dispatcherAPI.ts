@@ -12,6 +12,7 @@ export const addUser = async (user: UserData): Promise<UserData> => {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(user),
+    credentials: 'include'
   });
   console.log("INSIDE ADD USER IN dispatcherapi.ts: " + response)
   if (!response.ok) {
@@ -27,6 +28,7 @@ export const editUser = async (userID: string | number): Promise<void> => {
   const response = await fetch(`${API_BASE_URL}/users/${userID}`, {
     method: 'PUT',
     headers: {'Content-Type': 'application/json'},
+    credentials: 'include',
     body: JSON.stringify(userID),
   });
   if (!response.ok) {
@@ -78,6 +80,7 @@ export const addAppointment = async (user: AppointmentData): Promise<void> => {
   const response = await fetch(`${API_BASE_URL}/appointments`, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
+    credentials: 'include',
     body: JSON.stringify(user),
   });
   if (!response.ok) {
@@ -88,7 +91,9 @@ export const addAppointment = async (user: AppointmentData): Promise<void> => {
 
 // get appointment
 export const getAppointment = async (appointmentID: string | number): Promise<AppointmentData> => {
-  const response = await fetch(`${API_BASE_URL}/appointment/${appointmentID}`);
+  const response = await fetch(`${API_BASE_URL}/appointment/${appointmentID}`, {
+        credentials: 'include'
+  });
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Failed to get appointment' }));
     throw new Error(error.detail || `Error: ${response.statusText}`);
@@ -103,6 +108,7 @@ export const addReservation = async (user: ReservationData): Promise<void> => {
   const response = await fetch(`${API_BASE_URL}/reservations`, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
+    credentials: 'include',
     body: JSON.stringify(user),
   });
   if (!response.ok) {
@@ -113,7 +119,10 @@ export const addReservation = async (user: ReservationData): Promise<void> => {
 
 // get reservation
 export const getReservation = async (reservationID: string | number): Promise<ReservationData> => {
-  const response = await fetch(`${API_BASE_URL}/appointments/${reservationID}`);
+  const response = await fetch(`${API_BASE_URL}/appointments/${reservationID}`, {
+    credentials: 'include'
+  }
+  );
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Failed to get reservation' }));
     throw new Error(error.detail || `Error: ${response.statusText}`);
@@ -124,7 +133,8 @@ export const getReservation = async (reservationID: string | number): Promise<Re
 // cancel/delete reservation
 export const deleteReservation = async (reservationID: string | number): Promise<''> => {
   const response = await fetch(`${API_BASE_URL}/reservations/cancel/${reservationID}`, {
-    method: 'PUT'
+    method: 'PUT',
+    credentials: 'include'
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Failed to cancel reservation' }));

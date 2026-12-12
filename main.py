@@ -222,11 +222,19 @@ def get_all_appointments(id):
     query.add_filter(filter=PropertyFilter("clinic_id", "=", id))
     results = list(query.fetch())
     events = [] # format for the calendar library in frontend to use
+
     for r in results:
         r['id'] = r.key.id
-        events.append({ # TODO: just send the data as results? No need for event array?
+        events.append({
             'id': r['id'],
-            "title": f"{r.get('slots_available', 0)}/{r.get('total_slots', 0)} slots available,\nTime: {r.get('time')}, Total cancellations: {r.get('total_cancellations')}, Filled cancellations: {r.get('filled_cancellations')}, Cats on waitlist: {r.get('total_waitlisted')}", # display like x/y slots available
+            # format the title for the event array which only takes a title and a date
+            "title": (
+                f"{r.get('slots_available')}/{r.get('total_slots')} slots available\n"
+                f"Intake: {r.get('time')},\n"
+                f"On Waitlist: {r.get('total_waitlisted')},\n"
+                f"Cancellations: {r.get('filled_cancellations')}/{r.get('total_cancellations')} filled\n"
+            ),
+            # send the data about waitlists/cancellations per day
             "date": r['date'],
             'filled_cancellations': r['filled_cancellations'],
             'total_cancellations': r['total_cancellations'],
@@ -402,8 +410,11 @@ def create_reservation():
             'appointment_id': content['appointment_id'],
             'patient_details': content['patient_details'],
             'status': 'waitlisted',
-            'priority_score': priority_score
-        })
+            'priority_score': priority_score,
+            'first_name': content.get('first_name') or "User has no first name provided",
+            'last_name': content.get('last_name') or 'User has no last name provided',
+            'email': content.get('email') or 'User has no email provided',        
+            })
         # increase the waitlisted amount on the appointments data and update it
         appointment['total_waitlisted'] += 1
     else: 
@@ -431,13 +442,13 @@ def calculate_priority_score(patient_details):
     long_distance_travel = patient_details['long_distance_travel']
     distance_from_clinic = patient_details['distance_from_clinic']
     points = 0
-    if gender == 'female':
+    if gender.strip().lower() in ('female' or 'f' or 'girl'):
         points += 3
     if age < 1:
         points += 2
-    if underweight in ('yes' or 'Yes' or 'y' or 'Y'):
+    if underweight.strip().lower() in ('yes' or 'y'):
         points += 2
-    if long_distance_travel in ('yes' or 'Yes' or 'y' or 'Y'):
+    if long_distance_travel.strip().lower() in ('yes' or 'y'):
         points += 1
     if distance_from_clinic >= 100:
         points += 1

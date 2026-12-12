@@ -12,11 +12,11 @@ import { UserSession, UserData } from '../types/dispatcher'
 
 interface ModalProps {
   onClose: () => void;
-  userID: string;
+  currentUser: UserSession | null;
   selectedAppointmentId: string;
 }
 
-    export default function ModalBox({ onClose, userID, selectedAppointmentId }: ModalProps) {
+    export default function ModalBox({ onClose, currentUser, selectedAppointmentId }: ModalProps) {
 
     const [appointmentId, setAppointmentId] = useState<string>('');
     const [patientName, setPatientName] = useState<string>('');
@@ -63,11 +63,16 @@ interface ModalProps {
         e.preventDefault(); // prevent page reloading
         setError(null);
         setSuccess(false);
-        console.log("CURRENTUSER INSIDE MODAL BOX: ", userID);
-        console.log("EVENTID INSIDE MODAL BOX: ", selectedAppointmentId);
+        //console.log("CURRENTUSER INSIDE MODAL BOX: ", currentUser.userId);
+        //console.log("EVENTID INSIDE MODAL BOX: ", selectedAppointmentId);
+        console.log("CURRENT USER DATA: ", currentUser)
+
         const payload: ReservationData = {
-            user_id: userID, // the clinic id is just the user_id, cuz only clinics are allowed to allocate appointments 
+            user_id: currentUser?.user_id ?? '', // the clinic id is just the user_id, cuz only clinics are allowed to allocate appointments 
             appointment_id: selectedAppointmentId,
+            first_name: currentUser?.first_name,
+            last_name: currentUser?.last_name,
+            email: currentUser?.user_email,
             patient_details: {
                 'name': patientName,
                 'gender': gender,
