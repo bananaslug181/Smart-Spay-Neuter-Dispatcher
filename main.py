@@ -445,14 +445,14 @@ def calculate_priority_score(patient_details):
     long_distance_travel = patient_details['long_distance_travel']
     distance_from_clinic = patient_details['distance_from_clinic']
     points = 0
-    if gender in ('female' or 'f' or 'girl' or 'Female'):
+    if gender in ('female','f','girl','Female'):
         points += 10
     if age < 1:
         points += 10
-    if underweight in ('yes' or 'Yes' or 'y' or 'Y' or 'YES'):
+    if underweight in ('yes','Yes','y','Y','YES'):
         points += 10
-    if long_distance_travel in ('yes' or 'Yes' or 'y' or 'Y' or 'YES'):
-        points += 3
+    if long_distance_travel in ('yes','Yes','y','Y','YES'):
+        points += 5
     if distance_from_clinic >= 20:
         points += 1
     return points
