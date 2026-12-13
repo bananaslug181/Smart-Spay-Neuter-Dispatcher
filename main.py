@@ -100,7 +100,7 @@ def user_data():
         return jsonify(
             {"first_name": session.get('first_name'),
             "last_name": session.get('last_name'),
-            'email': session.get('email'),
+            'user_email': session.get('user_email'),
             'user_id': user_id,
             'role': session.get('role')
             })
@@ -137,7 +137,7 @@ def authorize():
         new_profile['user_email'] = userinfo['email']
         new_profile['first_name'] = userinfo.get('given_name')
         new_profile['last_name'] = userinfo.get('family_name')
-        new_profile['role'] = session['role'] # TODO CRITICAL: make it so users cant change roles if account exists?
+        new_profile['role'] = session['role']
         client.put(new_profile)
     print(client.project)
     print(client.get(client.key(USERS, '105634907246656913667')))
@@ -283,7 +283,7 @@ def delete_appointment(id):
     return appointment, 204
 
 ############################### USERS ################################################
-# CREATE A USER
+# CREATE A USER- note: this function is not in use
 @app.route('/' + USERS, methods=["POST"])
 @login_required
 def create_user():
@@ -413,7 +413,7 @@ def create_reservation():
             'priority_score': priority_score,
             'first_name': content.get('first_name') or "User has no first name provided",
             'last_name': content.get('last_name') or 'User has no last name provided',
-            'email': content.get('email') or 'User has no email provided',        
+            'user_email': content.get('user_email') or 'User has no email provided',        
             })
         # increase the waitlisted amount on the appointments data and update it
         appointment['total_waitlisted'] += 1
@@ -426,8 +426,8 @@ def create_reservation():
             'patient_details': content['patient_details'],
             'status': 'active', # set the status to "active" (not cancelled or waitlisted)
             'first_name': content.get('first_name') or "User has no first name provided",
-            'last_name': content.get('last_name') or 'User has no last name provided',
-            'email': content.get('email') or 'User has no email provided', 
+            'last_name': content.get('last_name') or 'User has no last name provided, or user is a Clinic',
+            'user_email': content.get('user_email') or 'User has no email provided', 
         })
         # decrement the available appointment count
         appointment['slots_available'] -= 1

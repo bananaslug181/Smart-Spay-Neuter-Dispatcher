@@ -38,7 +38,7 @@ export interface ReservationData {
   status?: string;
   first_name?: string;
   last_name?: string;
-  email?: string;
+  user_email?: string;
 }
 
 export interface PatientDetails {

@@ -72,7 +72,7 @@ interface ModalProps {
             appointment_id: selectedAppointmentId,
             first_name: currentUser?.first_name,
             last_name: currentUser?.last_name,
-            email: currentUser?.user_email,
+            user_email: currentUser?.user_email,
             patient_details: {
                 'name': patientName,
                 'gender': gender,

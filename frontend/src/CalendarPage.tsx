@@ -132,7 +132,7 @@ function CalendarPage() {
       })
       .then((res) => res.json())
       .then((data: UserData) => {
-        //console.log(data);
+        console.log("data: ", data);
         if (data.user_id) {
           setCurrentUser({
             login: true,
