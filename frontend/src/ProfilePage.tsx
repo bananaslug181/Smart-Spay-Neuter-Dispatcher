@@ -40,7 +40,7 @@ function ProfilePage() {
           login: true,
           first_name: data.first_name,
           last_name: data.last_name,
-          email: data.user_email,
+          user_email: data.user_email,
           role: data.role
         });
         setIsAuthenticated(true);

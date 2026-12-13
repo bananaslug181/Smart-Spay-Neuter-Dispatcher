@@ -84,7 +84,8 @@ function CalendarPage() {
       total_slots: total_slots,
       slots_available: slots_available,
       total_cancellations: 0,
-      filled_cancellations: 0
+      filled_cancellations: 0,
+      total_waitlisted: 0
       }
       try {
         // send the to the backend
@@ -303,7 +304,7 @@ function CalendarPage() {
           currentUser={currentUser}
           selectedAppointmentId={selectedAppointmentId}
           />
-        )}
+    )}
     <form onSubmit={handleUpload}>
       <h1>Allocate Appointment Slots</h1>
       <div>

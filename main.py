@@ -229,10 +229,10 @@ def get_all_appointments(id):
             'id': r['id'],
             # format the title for the event array which only takes a title and a date
             "title": (
-                f"{r.get('slots_available')}/{r.get('total_slots')} slots available\n"
-                f"Intake: {r.get('time')},\n"
-                f"On Waitlist: {r.get('total_waitlisted')},\n"
-                f"Cancellations: {r.get('filled_cancellations')}/{r.get('total_cancellations')} filled\n"
+                f"{r.get('slots_available')}/{r.get('total_slots')} Slots Available,\n"
+                f"Intake Time: {r.get('time')},\n"
+                f"{r.get('total_waitlisted')} Clients on Waitlist,\n"
+                f"{r.get('filled_cancellations')}/{r.get('total_cancellations')} Cancellations Filled\n"
             ),
             # send the data about waitlists/cancellations per day
             "date": r['date'],
@@ -424,7 +424,10 @@ def create_reservation():
             'user_id': content['user_id'],
             'appointment_id': content['appointment_id'],
             'patient_details': content['patient_details'],
-            'status': 'active' # set the status to "active" (not cancelled or waitlisted)
+            'status': 'active', # set the status to "active" (not cancelled or waitlisted)
+            'first_name': content.get('first_name') or "User has no first name provided",
+            'last_name': content.get('last_name') or 'User has no last name provided',
+            'email': content.get('email') or 'User has no email provided', 
         })
         # decrement the available appointment count
         appointment['slots_available'] -= 1
@@ -442,15 +445,15 @@ def calculate_priority_score(patient_details):
     long_distance_travel = patient_details['long_distance_travel']
     distance_from_clinic = patient_details['distance_from_clinic']
     points = 0
-    if gender.strip().lower() in ('female' or 'f' or 'girl'):
-        points += 3
+    if gender in ('female' or 'f' or 'girl' or 'Female'):
+        points += 10
     if age < 1:
-        points += 2
-    if underweight.strip().lower() in ('yes' or 'y'):
-        points += 2
-    if long_distance_travel.strip().lower() in ('yes' or 'y'):
-        points += 1
-    if distance_from_clinic >= 100:
+        points += 10
+    if underweight in ('yes' or 'Yes' or 'y' or 'Y' or 'YES'):
+        points += 10
+    if long_distance_travel in ('yes' or 'Yes' or 'y' or 'Y' or 'YES'):
+        points += 3
+    if distance_from_clinic >= 20:
         points += 1
     return points
     

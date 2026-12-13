@@ -97,7 +97,7 @@ function DayPage() {
     }
     // set the date globally so the appointment for that date can be gathered
     setCurrentDate(info.startStr.split('T')[0]);
-    console.log("Today's date: ", info.startStr.split('T')[0])
+    //console.log("Today's date: ", info.startStr.split('T')[0])
   }
 
   // RESERVATION MODAL SCHEDULE POPUP

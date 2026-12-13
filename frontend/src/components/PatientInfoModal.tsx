@@ -20,7 +20,7 @@ interface ModalProps {
 
     export default function ModalBox({ onClose, userID, selectedReservationId}: ModalProps) {
 
-    console.log("SELECTED RESERVATION ID: ", selectedReservationId)
+    //console.log("SELECTED RESERVATION ID: ", selectedReservationId)
     const [appointmentId, setAppointmentId] = useState<string>('');
     const [patientName, setPatientName] = useState<string>('');
     const [gender, setGender] = useState<string>('');
@@ -32,7 +32,7 @@ interface ModalProps {
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState(false);
     const [reservation, setReservation] = useState<any>(null);
-
+    console.log(reservation)
 
     // HANDLE RESERVATION CHANGES
     const handleAppointmentIdChange = 
