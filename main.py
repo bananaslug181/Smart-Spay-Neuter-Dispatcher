@@ -444,12 +444,15 @@ def calculate_priority_score(patient_details):
     underweight = patient_details['underweight']
     long_distance_travel = patient_details['long_distance_travel']
     distance_from_clinic = patient_details['distance_from_clinic']
+    feral = patient_details['feral']
     points = 0
     if gender in ('female','f','girl','Female'):
         points += 10
     if age < 1:
         points += 10
     if underweight in ('yes','Yes','y','Y','YES'):
+        points += 10
+    if feral in ('yes','Yes','y','Y','YES'):
         points += 10
     if long_distance_travel in ('yes','Yes','y','Y','YES'):
         points += 5

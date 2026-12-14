@@ -159,6 +159,7 @@ interface ModalProps {
                     <p><strong>Gender:</strong> {reservation.patient_details?.gender ?? ' N/A'}</p>
                     <p><strong>Age:</strong> {reservation.patient_details?.age ?? ' N/A'}</p>
                     <p><strong>Underweight:</strong> {reservation.patient_details?.underweight ?? ' N/A'}</p>
+                    <p><strong>Feral:</strong> {reservation.patient_details?.feral ?? ' N/A'}</p>
                     <p><strong>Over 3 Hours Away:</strong> {reservation.patient_details?.long_distance_travel ?? ' N/A'}</p>
                     <p><strong>Distance from Clinic:</strong> {reservation.patient_details?.distance_from_clinic ?? ' N/A'} mile(s)</p>
                     </div>

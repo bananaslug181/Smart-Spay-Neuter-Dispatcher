@@ -23,6 +23,7 @@ interface ModalProps {
     const [gender, setGender] = useState<string>('');
     const [age, setAge] = useState<number>();
     const [underweightStatus, setUnderweightStatus] = useState<string>('');
+    const [feralStatus, setFeralStatus] = useState<string>('');
     const [longDistanceTravel, setLongDistanceTravel] = useState<string>('');
     const [distanceFromClinic, setDistanceFromClinic] = useState<string>('');
     const [error, setError] = useState<string | null>(null);
@@ -48,6 +49,10 @@ interface ModalProps {
     const handleUnderweightStatuschange = 
     (e: React.ChangeEvent<HTMLInputElement>) => {
         setUnderweightStatus(e.target.value);
+    };
+    const handleFeralStatuschange = 
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFeralStatus(e.target.value);
     };
     const handlelongDistanceTravelChange = 
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -79,7 +84,8 @@ interface ModalProps {
                 'age': age ?? 0,
                 'underweight': underweightStatus,
                 'long_distance_travel': longDistanceTravel,
-                'distance_from_clinic': Number(distanceFromClinic)
+                'distance_from_clinic': Number(distanceFromClinic),
+                'feral': feralStatus
             },
             status: ''
             }
@@ -141,6 +147,14 @@ interface ModalProps {
                         value={underweightStatus} 
                         onChange={handleUnderweightStatuschange} 
                         placeholder="yes/no: cat underweight?" 
+                        />
+                    </div>
+                    <div>
+                        <input 
+                        type="text" 
+                        value={feralStatus} 
+                        onChange={handleFeralStatuschange} 
+                        placeholder="yes/no: cat is feral?" 
                         />
                     </div>
                     <div>

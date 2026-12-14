@@ -48,4 +48,5 @@ export interface PatientDetails {
     underweight: string; // todo CHANGE THESE TO BOOLEANS LATER
     long_distance_travel: string;
     distance_from_clinic: number;
+    feral: string;
 }
