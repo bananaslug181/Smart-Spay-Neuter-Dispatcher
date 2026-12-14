@@ -104,7 +104,7 @@ interface ModalProps {
   return (
     <div className="modal">
         <div className="modal-content">
-            <nav className="modal-content">
+            <nav>
             <span className="text-lg"></span>
             <button
                 className="close"
@@ -113,7 +113,7 @@ interface ModalProps {
                 &#10005;
             </button>
             </nav>
-            <div className="modal-content">
+            <div>
                 <form onSubmit={handleUpload}>
 
                 <h1>Reserve an Appointment Slot</h1>
