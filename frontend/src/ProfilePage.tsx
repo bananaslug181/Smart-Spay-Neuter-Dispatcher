@@ -108,13 +108,13 @@ function ProfilePage() {
       <h1>View Your Profile</h1>
       <h2>Registered as a Client</h2>
       <div>
-          <p>First Name: {currentUser?.first_name}</p>
+          <p>First Name: {currentUser?.first_name ?? ' N/A'}</p>
       </div>
       <div>
-        <p>Last Name: {currentUser?.last_name}</p>
+        <p>Last Name: {currentUser?.last_name ?? ' N/A'}</p>
       </div>
       <div>
-        <p>User Email: {currentUser?.user_email}</p>
+        <p>User Email: {currentUser?.user_email ?? ' N/A'}</p>
       </div>
     </form>
 

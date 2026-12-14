@@ -33,7 +33,7 @@ app = Flask(__name__, static_folder="frontend/dist", static_url_path="")
 load_dotenv()
 client_id = os.getenv("CLIENT_ID")
 secret_key = os.getenv("CLIENT_SECRET")
-app.secret_key = os.getenv("APP_SECRET_KEY") # ?? just random?
+app.secret_key = os.getenv("APP_SECRET_KEY")
 BACKEND_URL = os.getenv("BACKEND_URL")
 FRONTEND_URL = os.getenv("FRONTEND_URL")
 
@@ -80,7 +80,7 @@ def login():
     role = request.args.get('role')
     session['role'] = role
     redirect_uri = url_for('authorize', _external=True)
-    return oauth.google.authorize_redirect(redirect_uri)
+    return oauth.google.authorize_redirect(redirect_uri, prompt="select_account")
 
 # credit: https://www.geeksforgeeks.org/python/decorators-in-python/ 
 def login_required(func):
@@ -608,6 +608,20 @@ def body_has_content(content, required_content):
         if attribute not in content:
             return False
     return True
+
+# Source - https://stackoverflow.com/a/34067710
+# Posted by drsealks, modified by community. See post 'Timeline' for change history
+# Retrieved 2026-12-13, License - CC BY-SA 4.0
+@app.after_request
+def add_header(r):
+    """
+    Add headers to both force latest IE rendering engine or Chrome Frame,
+    and also to cache the rendered page for 10 minutes.
+    """
+    r.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, public, max-age=0"
+    r.headers["Pragma"] = "no-cache"
+    r.headers["Expires"] = "0"
+    return r
 
 @app.errorhandler(404)
 def page_not_found(e):
